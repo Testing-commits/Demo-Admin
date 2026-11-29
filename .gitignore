@@ -1,0 +1,8 @@
+node_modules/
+helloleads-demo/dist/
+.taste-skill/
+test-results/
+
+.env
+.env.*
+!.env.example

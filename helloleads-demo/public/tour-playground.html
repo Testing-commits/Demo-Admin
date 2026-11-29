@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live tour playground</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #20382b; background: #f6f8f5; font: 16px/1.5 system-ui, sans-serif; }
+    main { max-width: 760px; margin: clamp(24px, 7vh, 80px) auto; padding: 0 20px; }
+    h1 { margin: 0; font-size: clamp(30px, 5vw, 44px); line-height: 1.1; letter-spacing: -.04em; }
+    p { margin: 12px 0 20px; max-width: 56ch; color: #475c50; }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    button { background: white; border: 1px solid #a5b7aa; color: #20382b; padding: 8px 13px; border-radius: 6px; font: inherit; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: default; }
+    nav a { color: #164e3a; padding: 6px 10px; }
+    nav a[aria-current] { border-bottom: 2px solid currentColor; font-weight: 600; text-decoration: none; }
+    :focus-visible { outline: 2px solid #16734e; outline-offset: 3px; }
+    section { border: 1px solid #c9d5cb; background: white; border-radius: 10px; margin-top: 32px; padding: clamp(14px,3.5vw,28px); }
+    h2 { margin: 0 auto 0 0; font-size: 20px; }
+    .controls { margin-top: 16px; display: flex; flex-direction: column; }
+    .controls.moved { flex-direction: column-reverse; }
+    label { display: flex; align-items: center; gap: 14px; min-height: 62px; border-top: 1px solid #e0e8df; cursor: pointer; }
+    input { flex: none; width: 20px; height: 20px; margin: 0 0 0 4px; accent-color: #16734e; }
+    #move { margin-top: 10px; }
+    select { font: inherit; padding: 6px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Live tour playground</h1>
+    <p>Open <strong>Tour</strong> in the lower right to guide this screen or play both screens. Choose <strong>Add a step here</strong> to pick a control and write its tip.</p>
+    <nav aria-label="Application screens">
+      <a id="preferences-link">Preferences</a>
+      <a href="?screen=calendar">Calendar</a>
+    </nav>
+    <section aria-label="Example controls">
+      <h2>Follow-up preferences</h2>
+      <div class="controls">
+        <label><input type="checkbox" data-tour="follow-up-reminder"> Remind me before a follow-up</label>
+        <label><input type="checkbox" data-tour="daily-summary"> Send a daily summary</label>
+        <label><input type="checkbox" data-tour="overdue-alert"> Show overdue follow-ups</label>
+      </div>
+      <button id="move" type="button">Move controls</button>
+    </section>
+    <section aria-label="Calendar controls" hidden>
+      <h2>Follow-up calendar</h2>
+      <label>Calendar view <select name="calendar-view"><option>Month</option><option>Week</option><option>Day</option></select></label>
+    </section>
+  </main>
+  <script src="./live-tour.js"></script>
+  <script src="./tour-editor.js"></script>
+  <script src="./tour-tools.js"></script>
+  <script>
+    const preferences = location.pathname;
+    const calendar = preferences + '?screen=calendar';
+    const isCalendar = new URLSearchParams(location.search).get('screen') === 'calendar';
+    document.querySelector('#preferences-link').href = preferences;
+    const sections = document.querySelectorAll('main section');
+    sections[isCalendar ? 0 : 1].remove();
+    sections[isCalendar ? 1 : 0].hidden = false;
+    document.querySelectorAll('nav a')[isCalendar ? 1 : 0].setAttribute('aria-current', 'page');
+    if (!isCalendar) document.querySelector('#move').onclick = () => document.querySelector('.controls').classList.toggle('moved');
+    const defaults = [{
+      route: preferences,
+      target: '[data-tour="follow-up-reminder"]',
+      title: 'Turn on reminders',
+      text: 'Check this box to get a reminder before a follow-up.'
+    }, {
+      route: preferences,
+      target: '[data-tour="overdue-alert"]',
+      title: 'Find overdue follow-ups',
+      text: 'Check this box to include overdue follow-ups in your view.'
+    }, {
+      route: calendar,
+      target: 'select[name="calendar-view"]',
+      title: 'Choose a calendar view',
+      text: 'Choose Month, Week, or Day to change how much of your follow-up schedule you see.'
+    }];
+    HelloLeadsTourTools.mountLocal(defaults, 'helloleads-tour-playground.v1');
+  </script>
+</body>
+</html>

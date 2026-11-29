@@ -1,0 +1,42 @@
+:root {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: #243343;
+  background: #f1f1f1;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { font: inherit; cursor: pointer; }
+button:disabled { cursor: default; opacity: .42; }
+:focus-visible { outline: 3px solid #067763; outline-offset: 2px; }
+
+.viewer { position: fixed; inset: 0; overflow: auto; padding-top: var(--tip-room, 0px); }
+.viewer:focus-visible { outline-offset: -3px; }
+.capture { position: relative; min-width: max(1000px, 160dvh); }
+.capture img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; user-select: none; }
+.highlight { position: absolute; margin: 0; padding: 0; border: 2px solid #00816c; border-radius: 5px; background: transparent; box-shadow: 0 0 0 1px #fff; }
+.highlight:hover { border-color: #005f51; }
+
+.tip { position: fixed; z-index: 1; width: min(350px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); padding: 12px 14px 10px; background: white; border: 1px solid #74a79c; border-radius: 8px; box-shadow: 0 3px 9px #25334312; }
+.tip[data-anchored]::after { position: absolute; content: ""; left: var(--arrow-x); bottom: -6px; width: 10px; height: 10px; background: white; border-right: 1px solid #74a79c; border-bottom: 1px solid #74a79c; transform: translateX(-50%) rotate(45deg); }
+.tip h2 { margin: 0 28px 4px 0; font-size: 17px; font-weight: 650; line-height: 1.25; }
+.tip p { margin: 0; font-size: 14px; line-height: 1.38; overflow-wrap: anywhere; }
+.close { position: absolute; inset: 5px 5px auto auto; width: 30px; height: 30px; border: 0; border-radius: 4px; background: white; color: #465362; font-size: 22px; line-height: 1; }
+.close:hover, .controls button:hover:not(:disabled) { background: #edf4f3; }
+.controls { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; }
+.controls span { margin-right: auto; color: #475965; font-variant-numeric: tabular-nums; }
+.controls button, .controls a, .reveal { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 4px 10px; border: 1px solid #bfcfca; border-radius: 5px; background: #fff; color: #263548; text-decoration: none; }
+.controls .next { background: #096453; color: white; border-color: #096453; }
+.controls .next:hover { background: #064f41; }
+.tip-finished { inset: 8px auto auto 50%; transform: translateX(-50%); }
+.complete { justify-content: flex-end; }
+.reveal { position: fixed; z-index: 1; bottom: 16px; right: 16px; font-size: 14px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+
+@media (pointer: coarse) {
+  .controls button, .controls a, .reveal { min-height: 44px; }
+  .close { inset: 0 0 auto auto; width: 44px; height: 44px; }
+  .tip h2 { margin-right: 36px; }
+}

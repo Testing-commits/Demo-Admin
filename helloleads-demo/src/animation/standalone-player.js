@@ -1,0 +1,61 @@
+function standalonePlayer(compiled, sources) {
+  const canvas = document.getElementById('animation'), play = document.getElementById('play'), restart = document.getElementById('restart'), seek = document.getElementById('seek'), label = document.getElementById('time'), message = document.getElementById('message'), reduced = document.getElementById('reduced');
+  const popup = document.getElementById('details'), title = document.getElementById('detail-title'), body = document.getElementById('detail-body'), resume = document.getElementById('resume'), close = document.getElementById('close-details'), stage = canvas.parentElement;
+  const images = new Map(); let time = 0, running = false, raf, started, offset, lastScene, lastState, popupId;
+  reduced.checked = compiled.settings.reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  compiled.settings.reducedMotion = reduced.checked;
+  const format = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
+  function positionDetails() {
+    if (popup.hidden || !lastState) return;
+    const bounds = canvas.getBoundingClientRect(), frame = stage.getBoundingClientRect(), scale = bounds.width / canvas.width, anchor = detailAnchor(lastState);
+    const point = { left: anchor.left * scale, top: anchor.top * scale, width: 0, height: 0 };
+    const { x, y } = detailPosition(point, { width: popup.offsetWidth, height: popup.offsetHeight }, { width: bounds.width, height: bounds.height }, detailContent(lastState.scene).placement);
+    popup.style.left = `${Math.max(8, Math.min(stage.clientWidth - popup.offsetWidth - 8, x + bounds.left - frame.left))}px`;
+    popup.style.top = `${Math.max(8, Math.min(stage.clientHeight - popup.offsetHeight - 8, y + bounds.top - frame.top))}px`;
+  }
+  function draw(focus = false) {
+    const state = drawAnimationFrame(canvas, compiled, time, images, { interactive: true }); lastState = state; seek.value = time;
+    label.textContent = `${format(time)} / ${format(compiled.durationMs)}`;
+    if (lastScene !== state.index) { lastScene = state.index; message.textContent = `${state.index + 1} of ${compiled.scenes.length}: ${state.scene.step.name}`; }
+    popup.hidden = !state.popupVisible || running;
+    if (!popup.hidden) {
+      if (popupId !== state.scene.id) {
+        popupId = state.scene.id; const content = detailContent(state.scene);
+        title.innerHTML = renderFormattedText(content.title, content.titleMarks); body.innerHTML = renderFormattedText(content.body, content.bodyMarks);
+        popup.style.background = content.style.background; popup.style.color = content.style.foreground; popup.style.borderRadius = `${content.style.radiusPx}px`;
+      }
+      positionDetails(); if (focus) resume.focus({ preventScroll: true });
+    }
+    play.textContent = running ? 'Pause' : state.popupVisible ? 'Resume' : 'Play';
+  }
+  function pause() { running = false; cancelAnimationFrame(raf); }
+  function tick(now) {
+    if (!running) return;
+    const next = Math.min(compiled.durationMs, offset + now - started), stop = popupPauseBetween(compiled, time, next);
+    time = stop ? stop.popupStartMs : next;
+    if (stop || time >= compiled.durationMs) pause();
+    draw(!!stop); if (running) raf = requestAnimationFrame(tick);
+  }
+  function startPlayback() {
+    const active = popupSceneAt(compiled, time); if (active) time = active.popupEndMs;
+    if (time >= compiled.durationMs) time = 0;
+    running = true; offset = time; started = performance.now(); draw(); raf = requestAnimationFrame(tick);
+  }
+  play.onclick = () => { if (running) { pause(); draw(); } else startPlayback(); };
+  resume.onclick = () => { play.focus({ preventScroll: true }); startPlayback(); };
+  function dismissDetails() { const active = popupSceneAt(compiled, time); if (!active) return; pause(); time = active.popupEndMs; draw(); play.focus({ preventScroll: true }); }
+  close.onclick = dismissDetails;
+  popup.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); dismissDetails(); } };
+  restart.onclick = () => { pause(); time = 0; draw(); };
+  seek.oninput = () => { pause(); time = Number(seek.value); draw(); };
+  reduced.onchange = () => { compiled.settings.reducedMotion = reduced.checked; draw(); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); if (images.size) draw(); } });
+  const observer = new ResizeObserver(positionDetails); observer.observe(stage); observer.observe(canvas); observer.observe(popup);
+  addEventListener('keydown', e => { if (e.key === ' ' && !/INPUT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); play.click(); } });
+  (async () => {
+    try {
+      for (const [id, source] of Object.entries(sources)) { const image = new Image(); image.src = source; await image.decode(); images.set(id, image); }
+      play.disabled = restart.disabled = seek.disabled = false; draw();
+    } catch { message.textContent = 'The animation could not load its screenshots. Ask the author for a fresh export.'; }
+  })();
+}

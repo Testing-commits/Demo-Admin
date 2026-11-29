@@ -1,0 +1,20 @@
+# Only send the files required to build and serve the application.
+**
+!package.json
+!package-lock.json
+!helloleads-demo/
+!helloleads-demo/index.html
+!helloleads-demo/admin.html
+!helloleads-demo/vite.config.js
+!helloleads-demo/src/
+!helloleads-demo/src/**
+!helloleads-demo/public/
+!helloleads-demo/public/**
+!helloleads-demo/tests/
+!helloleads-demo/tests/**
+!docker/
+!docker/nginx.conf
+
+**/.env
+**/.env.*
+**/node_modules
