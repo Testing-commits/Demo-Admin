@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "HelloLeads Tour Editor",
-  "description": "Create and play guided tours on HelloLeads screens in this browser.",
+  "name": "Tour Studio",
+  "description": "Create and play guided tours on application screens in this browser.",
   "version": "1.0.0",
   "content_scripts": [{
     "matches": ["https://app.helloleads.io/*"],

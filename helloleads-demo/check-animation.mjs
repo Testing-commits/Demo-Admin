@@ -13,7 +13,7 @@ try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true });
   page = await context.newPage(); page.on('pageerror', e => errors.push(e.message));
   await page.goto(new URL('admin.html', base).href);
-  await page.getByRole('button', { name: 'Edit HelloLeads sample', exact: true }).click();
+  await page.getByRole('button', { name: 'Edit sample tour', exact: true }).click();
   await page.getByRole('tab', { name: 'Tour editor', exact: true }).focus(); await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('tab', { name: 'Animation', exact: true })).toBeFocused();
   await page.getByRole('button', { name: 'Create from steps', exact: true }).click();
@@ -59,7 +59,7 @@ try {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByLabel('Animation aspect ratio', { exact: true }).selectOption('16:9');
   await expect(page.getByRole('status').first()).toHaveText('Saved');
-  await page.reload(); await page.locator('.draft-row').filter({ hasText: 'HelloLeads product tour' }).click();
+  await page.reload(); await page.locator('.draft-row').filter({ hasText: 'Tour Studio sample tour' }).click();
   await page.getByRole('tab', { name: 'Animation', exact: true }).click();
   await expect(page.locator('.scene-select')).toHaveCount(2);
   await expect(page.locator('.animation-heading')).toContainText('4.1 seconds');
@@ -135,7 +135,7 @@ try {
   assert.deepEqual(network, []); await offline.close();
   const noEncoder = await browser.newContext(); await noEncoder.addInitScript(() => { window.VideoEncoder = undefined; });
   const fallback = await noEncoder.newPage(); await fallback.goto(new URL('admin.html', base).href);
-  await fallback.getByRole('button', { name: 'Edit HelloLeads sample', exact: true }).click();
+  await fallback.getByRole('button', { name: 'Edit sample tour', exact: true }).click();
   await fallback.getByRole('tab', { name: 'Animation', exact: true }).click(); await fallback.getByRole('button', { name: 'Create from steps', exact: true }).click();
   await expect(fallback.getByText('Video encoding is unavailable in this browser. Animation HTML is available.', { exact: true })).toBeVisible();
   await expect(fallback.getByRole('button', { name: 'Export video', exact: true })).toBeDisabled();

@@ -16,7 +16,7 @@ try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true });
   page = await context.newPage(); page.on('pageerror', e => errors.push(e.message));
   await page.goto(new URL('admin.html', base).href);
-  await page.getByRole('button', { name: 'Edit HelloLeads sample', exact: true }).click();
+  await page.getByRole('button', { name: 'Edit sample tour', exact: true }).click();
   await page.getByRole('tab', { name: 'Animation', exact: true }).click();
   await page.getByRole('button', { name: 'Create from steps', exact: true }).click();
   for (let count = 6; count > 2; count--) { await page.locator('.scene-select').last().click(); await page.getByRole('button', { name: 'Remove scene', exact: true }).click(); }
@@ -77,7 +77,7 @@ try {
   await expect.poll(() => pixel(10, 10)).toEqual([232, 239, 235, 255]);
   await page.getByRole('button', { name: 'Restart animation', exact: true }).click();
   await expect(page.getByRole('status').first()).toHaveText('Saved');
-  await page.reload(); await page.locator('.draft-row').filter({ hasText: 'HelloLeads product tour' }).click();
+  await page.reload(); await page.locator('.draft-row').filter({ hasText: 'Tour Studio sample tour' }).click();
   await page.getByRole('tab', { name: 'Animation', exact: true }).click();
   await expect(page.getByLabel('Video popup position', { exact: true })).toHaveValue('bottom-right');
   await expect(page.getByRole('checkbox', { name: 'Show backdrop behind popup', exact: true })).toBeChecked();

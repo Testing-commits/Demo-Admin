@@ -19,10 +19,13 @@ try {
       if (new URL(request.url()).origin !== new URL(url).origin) externalRequests.push(request.url());
     });
     const guide = page.getByRole('complementary', { name: 'Tour instructions' });
-    const viewer = page.getByRole('region', { name: 'Original HelloLeads application screenshot' });
+    const viewer = page.getByRole('region', { name: 'Sample CRM application screenshot' });
     const image = viewer.getByRole('img');
 
     await page.goto(url);
+    await expect(page).toHaveTitle('Tour Studio · Interactive tour');
+    await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', /tour-studio-logo\.svg$/);
+    await expect(viewer.locator('.capture-brand img')).toHaveAttribute('src', /tour-studio-logo\.svg$/);
     for (const [index, step] of steps.entries()) {
       await expect(guide.getByRole('heading', { name: step.title, exact: true })).toBeVisible();
       const screenshot = screens[step.screen];
@@ -57,6 +60,7 @@ try {
     }
 
     await expect(guide.getByRole('heading', { name: 'Tour complete' })).toBeVisible();
+    await expect(guide.getByRole('link', { name: 'Open Tour Studio', exact: true })).toHaveAttribute('href', './admin.html');
     await guide.getByRole('button', { name: 'Restart' }).click();
     await expect(guide.getByRole('heading', { name: steps[0].title })).toBeVisible();
     const deepLink = steps.at(-1);

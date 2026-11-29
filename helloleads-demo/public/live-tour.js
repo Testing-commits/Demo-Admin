@@ -105,7 +105,7 @@
         @media (pointer: coarse) { button { min-height: 44px; } .close { min-width: 44px; } }
       </style>
       <div class="spot" hidden aria-hidden="true"></div>
-      <aside aria-label="HelloLeads guided tour">
+      <aside aria-label="Tour Studio guided tour">
         <button class="close" type="button" aria-label="Close tour">×</button>
         <h2></h2><p></p>
         <footer><span aria-live="polite"></span><button type="button" class="back">Back</button><button type="button" class="next">Next</button></footer>

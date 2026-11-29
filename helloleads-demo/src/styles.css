@@ -15,7 +15,9 @@ button:disabled { cursor: default; opacity: .42; }
 .viewer { position: fixed; inset: 0; overflow: auto; padding-top: var(--tip-room, 0px); }
 .viewer:focus-visible { outline-offset: -3px; }
 .capture { position: relative; min-width: max(1000px, 160dvh); }
-.capture img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; user-select: none; }
+.capture > img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; user-select: none; }
+.capture-brand { position: absolute; inset: 0 auto auto 0; width: 4.862%; height: 7.556%; display: grid; place-items: center; background: #2a3b4f; }
+.capture-brand img { display: block; width: 60%; height: 60%; object-fit: contain; filter: brightness(0) invert(1); }
 .highlight { position: absolute; margin: 0; padding: 0; border: 2px solid #00816c; border-radius: 5px; background: transparent; box-shadow: 0 0 0 1px #fff; }
 .highlight:hover { border-color: #005f51; }
 

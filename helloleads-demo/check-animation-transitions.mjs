@@ -12,7 +12,7 @@ await mkdir('test-results', { recursive: true });
 try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true });
   page = await context.newPage(); page.on('pageerror', e => errors.push(e.message));
-  await page.goto(new URL('admin.html', base).href); await page.getByRole('button', { name: 'Edit HelloLeads sample', exact: true }).click();
+  await page.goto(new URL('admin.html', base).href); await page.getByRole('button', { name: 'Edit sample tour', exact: true }).click();
   await page.getByRole('tab', { name: 'Animation', exact: true }).click(); await page.getByRole('button', { name: 'Create from steps', exact: true }).click();
   for (let count = 6; count > 2; count--) { await page.locator('.scene-select').last().click(); await page.getByRole('button', { name: 'Remove scene', exact: true }).click(); }
   for (let i = 0; i < 2; i++) { await page.locator('.scene-select').nth(i).click(); await page.getByLabel('Cursor travel (s)', { exact: true }).fill('0.6'); await page.getByLabel('Scene duration (s)', { exact: true }).fill('1.6'); }

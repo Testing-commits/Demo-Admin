@@ -1,4 +1,4 @@
-# HelloLeads guided tours
+# Tour Studio guided tours
 
 ## Screenshot Tour Studio
 
@@ -32,9 +32,9 @@ The generated [sample animation video](HelloLeads-Animation.mp4) and [standalone
 
 The [click-details HTML example](HelloLeads-Animation-Details.html) pauses at the first two clicks for Resume. Its [matching video](HelloLeads-Animation-Details.mp4) uses three-second reading holds instead. Both include all six scenes and were generated through the production editor.
 
-Run `npm run dev:helloleads` from the repository root and open [the editor](http://127.0.0.1:5174/admin.html). The editor must be served over localhost or HTTPS; the downloaded tour works directly from disk.
+Run `npm run dev` from the repository root and open [the editor](http://127.0.0.1:5174/admin.html). The editor must be served over localhost or HTTPS; the downloaded tour works directly from disk.
 
-1. Choose **New tour** or **Edit HelloLeads sample**. The sample contains six steps using four original 1440 × 900 screenshots.
+1. Choose **New tour** or **Edit sample tour**. The sample contains six steps using four original 1440 × 900 screenshots.
 2. Add a step and upload PNG, JPEG or WebP screenshots. Dragging files onto the canvas also uploads them. Successful files are kept when another file fails. Equal filenames receive separate IDs.
 3. Use **Draw rectangle**, **Place point**, or **Select / move**. **Snap to buttons and existing highlights** aligns a roughly drawn rectangle with nearby screenshot button edges or another highlight on the same image. Turn it off, or hold Alt while drawing, to place a rectangle freely. Drag a corner to resize a rectangle. Escape cancels a drag. Focus the canvas and use arrows to move by one source pixel, or Shift+Arrow for ten. Percent fields provide the same controls without dragging.
 4. In **Properties**, edit visitor-facing instructions, image descriptions, popup type, placement, four colors, and radius. Select text in the pop-up title or instruction, then choose **Bold**, **Italic**, **Underline**, **Strikethrough**, or **Clear formatting**. Ctrl+B, Ctrl+I and Ctrl+U also work (Command on macOS). Formatting appears in the canvas and the formatted preview beneath the field, survives saving and duplication, and carries through to preview and HTML downloads. A tooltip has an arrow, a card has none, and a dialog is centered. Long text scrolls within the popup. **Reset style** restores the sample palette.
@@ -61,6 +61,8 @@ In **Properties → Highlight effect**, choose **Subtle sparkles**, **Subtle sta
 
 Drafts live in this browser profile and this origin in the IndexedDB database **`helloleads-tour-studio`**. The `projects` store holds metadata and revisions. The `assets` store holds original image Blobs keyed by project and asset ID. Another browser, another localhost port, private mode, or cleared site data has a different draft library. Export a copy before clearing browser data.
 
+The existing database name is retained for compatibility, so changing the product name to Tour Studio does not reset saved drafts. The source folder, sample filenames, and legacy live-tour JavaScript APIs also keep their existing paths and identifiers.
+
 Edits autosave after a short debounce; drag changes commit on pointer-up. The status becomes **Saved** only after the transaction completes. Project references and image additions/removals are saved in one transaction. Writes are serialized, and revision checks detect other-tab changes.
 
 If storage fails, the current in-memory draft remains usable for preview and download. **Retry save** retries the current edit. **Save as a new draft** preserves a conflicting tab's version under a fresh ID; **Reload saved draft** discards that tab's in-memory edits and opens the saved version. Unknown schema versions show an error and remain in IndexedDB. Pending uploads must finish before switching drafts or exporting. Closing a tab with unsaved edits may lose them; an unload-time asynchronous save is not guaranteed.
@@ -83,7 +85,7 @@ Both [the public entry](index.html) and [the admin entry](admin.html) are produc
 
 ```powershell
 npm test
-npm run build:helloleads
+npm run build
 node helloleads-demo/build-standalone.mjs
 node helloleads-demo/check-browser.mjs http://127.0.0.1:5174/
 node helloleads-demo/check-admin.mjs http://127.0.0.1:5174/
@@ -125,7 +127,7 @@ It downloads through the UI, copies that exact HTML into an otherwise empty fold
 
 Verification uses Microsoft Edge. Real physical disk exhaustion and other browser engines have not been exercised; aborted transactions and conflicting revisions are simulated in a fresh browser context.
 
-The editor uses the Framed sheet design direction (seed 307329), with a HelloLeads green-grey frame and the original screenshot thumbnails as its step rail. The screen answers where the current instruction appears and where its controls lead. Final captured editor layouts measured zero failures and zero warnings at 1440, 768 and 390 pixels; live Canvas and Properties screenshots were also reviewed. No external photos, fonts, or illustrative assets were added.
+The editor uses the Framed sheet design direction (seed 307329), with a green-grey frame, the Tour Studio screen-and-play mark, and screenshot thumbnails in the step rail. The screen answers where the current instruction appears and where its controls lead. The logo is a local SVG shared by the editor header and both browser tab icons. No external fonts or image services are required.
 
 ## Live tour and step editor
 
@@ -185,11 +187,11 @@ Use Back, Next, or the arrow keys to move between steps. Clicking a highlighted 
 
 ## Run and build
 
-From the repository root, run `npm run dev:helloleads` and open the printed URL. Serve the `helloleads-demo/dist/` directory over HTTP or HTTPS after running the production build.
+From the repository root, run `npm run dev` and open the printed URL. Serve the `helloleads-demo/dist/` directory over HTTP or HTTPS after running the production build.
 
 ```powershell
-npm run dev:helloleads
-npm run build:helloleads
+npm run dev
+npm run build
 node helloleads-demo/check-browser.mjs http://127.0.0.1:5174/
 node helloleads-demo/check-live-tour.mjs http://127.0.0.1:5174/
 node helloleads-demo/check-extension.mjs

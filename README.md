@@ -1,12 +1,14 @@
-# HelloLeads Tour Studio
+# Tour Studio
 
-Screenshot-tour authoring and offline HTML playback, implemented from the supplied admin-panel plan.
+Create interactive screenshot tours and animations, then share them as standalone HTML, MP4, or WebM files.
 
-This workspace began empty. The existing HelloLeads demo, its four original screenshots, public viewer, and live-tour tools were copied from the local `REA/click-up-clone/helloleads-demo` project. All implementation changes are contained here.
+Tour Studio includes a browser-based editor, a six-step CRM sample, screenshot editing, click highlights, and animation exports. The screen-and-play logo appears in the editor, sample viewer, and browser tabs. Drafts and uploaded images stay in your browser until you export them.
+
+## Run locally
 
 ```powershell
 npm ci
-npm run dev:helloleads
+npm run dev
 ```
 
 Open [Tour Studio](http://127.0.0.1:5174/admin.html) or the [public sample](http://127.0.0.1:5174/).
@@ -41,10 +43,10 @@ Drafts and uploaded screenshots remain in this browser's IndexedDB, so no Docker
 To use Docker without Compose:
 
 ```powershell
-docker build -t helloleads-tour-studio:local .
-docker run -d --name helloleads-tour-studio -p 127.0.0.1:8080:8080 helloleads-tour-studio:local
-docker stop helloleads-tour-studio
-docker rm helloleads-tour-studio
+docker build -t tour-studio:local .
+docker run -d --name tour-studio -p 127.0.0.1:8080:8080 tour-studio:local
+docker stop tour-studio
+docker rm tour-studio
 ```
 
 ## Documentation and checks
@@ -57,11 +59,11 @@ docker rm helloleads-tour-studio
 - [Animation with click details and Resume](helloleads-demo/HelloLeads-Animation-Details.html)
 - [Video with timed click details](helloleads-demo/HelloLeads-Animation-Details.mp4)
 
-The UI-download example contains an added Search results branch and literal HTML-like text to demonstrate safe plain-text rendering. Start a fresh editable six-step tour using **Edit HelloLeads sample**.
+The UI-download example contains an added Search results branch and literal HTML-like text to demonstrate safe plain-text rendering. Start a fresh editable six-step tour using **Edit sample tour**.
 
 ```powershell
 npm test
-npm run build:helloleads
+npm run build
 node helloleads-demo/build-standalone.mjs
 node helloleads-demo/check-browser.mjs http://127.0.0.1:5174/
 node helloleads-demo/check-admin.mjs http://127.0.0.1:5174/

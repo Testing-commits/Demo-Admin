@@ -19,11 +19,15 @@ try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true });
   const page = await context.newPage(); editor = page; track(page);
   await page.goto(new URL('admin.html', base).href);
+  await expect(page).toHaveTitle('Tour Studio');
+  await expect(page.locator('.brand')).toHaveText('Tour Studio');
+  await expect(page.locator('.brand img')).toBeVisible();
+  await expect(page.locator('.brand img')).toHaveAttribute('src', /tour-studio-logo\.svg$/);
   await page.getByRole('button', { name: 'New tour', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Your tour starts here' })).toBeVisible();
   await expect(page.getByRole('status', { name: '' })).toHaveText('Saved');
   await page.getByRole('button', { name: 'Back to projects' }).click();
-  await page.getByRole('button', { name: 'Edit HelloLeads sample' }).click();
+  await page.getByRole('button', { name: 'Edit sample tour' }).click();
   await expect(page.locator('.step-select')).toHaveCount(6);
   await expect(page.locator('.asset-list>button')).toHaveCount(4);
   await selectStep(page, 'Find a lead');
@@ -96,7 +100,7 @@ try {
     const db = await new Promise((resolve, reject) => { const r = indexedDB.open('helloleads-tour-studio'); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
     const projects = await new Promise((resolve, reject) => { const r = db.transaction('projects').objectStore('projects').getAll(); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
     db.close();
-    return projects.find(p => p.title === 'HelloLeads product tour').steps.find(s => s.name === 'Search results').id;
+    return projects.find(p => p.title === 'Tour Studio sample tour').steps.find(s => s.name === 'Search results').id;
   });
   await page.getByRole('button', { name: 'Move up', exact: true }).click();
   await selectStep(page, 'Review your leads and customers');
@@ -136,7 +140,7 @@ try {
   await selectStep(page, 'Find a lead');
   await expect(page.getByRole('status').first()).toHaveText('Saved');
   await page.reload();
-  await page.locator('.draft-row').filter({ hasText: 'HelloLeads product tour' }).click();
+  await page.locator('.draft-row').filter({ hasText: 'Tour Studio sample tour' }).click();
   await selectStep(page, 'Find a lead');
   await expect(page.getByLabel('Instruction', { exact: true })).toHaveValue(literal);
   await expect(page.getByLabel('Clicking the highlight goes to')).toHaveValue(`step:${branchId}`);
@@ -168,8 +172,8 @@ try {
   assert.ok(html.includes('&lt;/script&gt;')); assert.ok(!html.includes('corrupt.png'));
   // Cross-tab conflict and a failed transaction preserve unsaved edits and allow export.
   const conflict = await context.newPage(); await conflict.goto(new URL('admin.html', base).href);
-  await conflict.locator('.draft-row').filter({ hasText: 'HelloLeads product tour' }).click();
-  await page.getByLabel('Tour title', { exact: true }).fill('HelloLeads edited in first tab');
+  await conflict.locator('.draft-row').filter({ hasText: 'Tour Studio sample tour' }).click();
+  await page.getByLabel('Tour title', { exact: true }).fill('Tour Studio edited in first tab');
   await expect(page.getByRole('status').first()).toHaveText('Saved');
   await conflict.getByLabel('Tour title', { exact: true }).fill('Conflicting tab edits');
   await expect(conflict.getByText('Could not save', { exact: true })).toBeVisible();

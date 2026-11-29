@@ -12,7 +12,7 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(url);
   const button = name => page.getByRole('button', { name, exact: true });
-  const note = page.getByRole('complementary', { name: 'HelloLeads guided tour' });
+  const note = page.getByRole('complementary', { name: 'Tour Studio guided tour' });
   const toggle = button('Tour');
   async function choose(action) {
     if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();

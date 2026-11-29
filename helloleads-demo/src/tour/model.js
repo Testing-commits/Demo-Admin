@@ -12,7 +12,7 @@ export function newStep(assetId = null) {
     hotspotLabel: 'Continue from highlight', next: { kind: 'sequence' }, hotspot: { kind: 'next' } };
 }
 export function sampleProject() {
-  const p = newProject('HelloLeads product tour');
+  const p = newProject('Tour Studio sample tour');
   p.assets = Object.entries(screens).map(([id, s]) => ({ id, filename: s.file, mimeType: 'image/png', width: 1440, height: 900, alt: s.alt }));
   p.steps = sampleSteps.map(s => ({ ...newStep(s.screen), id: s.id, name: s.title,
     target: { kind: 'rect', x: s.target[0] / 1440, y: s.target[1] / 900, w: s.target[2] / 1440, h: s.target[3] / 900 },

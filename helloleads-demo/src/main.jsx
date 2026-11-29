@@ -113,10 +113,13 @@ function Tour() {
 
   return (
     <main>
-      <h1 className="sr-only">HelloLeads interactive tour</h1>
-      <div className="viewer" ref={viewer} role="region" aria-label="Original HelloLeads application screenshot" tabIndex={0}>
+      <h1 className="sr-only">Tour Studio interactive tour</h1>
+      <div className="viewer" ref={viewer} role="region" aria-label="Sample CRM application screenshot" tabIndex={0}>
         <div className="capture">
           <img key={screen.file} src={screenshotUrl(screen)} width={1440} height={900} alt={screen.alt} draggable={false} />
+          <a className="capture-brand" href="./admin.html" aria-label="Open Tour Studio">
+            <img src={`${import.meta.env.BASE_URL}tour-studio-logo.svg`} width="32" height="32" alt="" aria-hidden="true" />
+          </a>
           {showTip && !finished && (
             <button
               className="highlight"
@@ -138,12 +141,12 @@ function Tour() {
           }}>×</button>
           <div aria-live="polite">
             <h2>{finished ? 'Tour complete' : step.title}</h2>
-            <p>{finished ? 'Open HelloLeads to try these features with your own leads.' : step.text}</p>
+            <p>{finished ? 'Create your own walkthrough with screenshots, highlights, and instructions.' : step.text}</p>
           </div>
           {finished ? (
             <div className="controls complete">
               <button type="button" onClick={() => goTo(0)}>Restart</button>
-              <a className="next" href="https://app.helloleads.io/">Open HelloLeads</a>
+              <a className="next" href="./admin.html">Open Tour Studio</a>
             </div>
           ) : (
             <div className="controls">

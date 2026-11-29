@@ -1,8 +1,8 @@
 export const screens = {
-  dashboard: { file: 'dashboard.png', alt: 'HelloLeads Dashboard with lead-stage counts and a sales funnel.' },
-  lists: { file: 'lists.png', alt: 'HelloLeads Manage Lists with the list table and Create List control.' },
-  leads: { file: 'leads.png', alt: 'HelloLeads View Leads & Customers with filters, search, and the leads table.' },
-  calendar: { file: 'calendar.png', alt: 'HelloLeads Follow-up Calendar with activity filters and a monthly calendar.' },
+  dashboard: { file: 'dashboard.png', alt: 'Sample CRM dashboard with lead-stage counts and a sales funnel.' },
+  lists: { file: 'lists.png', alt: 'Sample CRM Manage Lists with the list table and Create List control.' },
+  leads: { file: 'leads.png', alt: 'Sample CRM View Leads & Customers with filters, search, and the leads table.' },
+  calendar: { file: 'calendar.png', alt: 'Sample CRM Follow-up Calendar with activity filters and a monthly calendar.' },
 };
 
 // Target rectangles are measured in pixels on the 1440-by-900 captures.

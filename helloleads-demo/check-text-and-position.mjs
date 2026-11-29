@@ -55,7 +55,7 @@ try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
   const page = await context.newPage(); page.on('pageerror', e => failures.push(e.message));
   await page.goto(new URL('admin.html', base).href);
-  await page.getByRole('button', { name: 'Edit HelloLeads sample', exact: true }).click();
+  await page.getByRole('button', { name: 'Edit sample tour', exact: true }).click();
   await page.getByLabel('Instruction', { exact: true }).waitFor();
   const title = page.getByLabel('Pop-up title', { exact: true });
   await title.focus(); await title.evaluate(e => e.setSelectionRange(0, 3)); await page.keyboard.press('Control+i');
@@ -83,7 +83,7 @@ try {
     await settle(page); await assertPosition(page, true);
   }
   await expect(page.getByRole('status').first()).toHaveText('Saved');
-  await page.reload(); await page.locator('.draft-row').filter({ hasText: 'HelloLeads product tour' }).click();
+  await page.reload(); await page.locator('.draft-row').filter({ hasText: 'Tour Studio sample tour' }).click();
   await expect(page.locator('.canvas-popup p strong')).toHaveText('Bold');
   await expect(page.locator('.canvas-popup p em')).toHaveText('italic');
   await page.screenshot({ path: 'test-results/formatting-desktop.png', fullPage: true });

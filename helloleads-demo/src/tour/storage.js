@@ -2,6 +2,7 @@ let database;
 export function openDatabase() {
   if (database) return database;
   database = new Promise((resolve, reject) => {
+    // Retain the database name so the branding change preserves existing drafts.
     const request = indexedDB.open('helloleads-tour-studio', 1);
     request.onupgradeneeded = () => {
       const db = request.result;
