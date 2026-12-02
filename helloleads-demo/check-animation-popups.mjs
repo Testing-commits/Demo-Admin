@@ -109,6 +109,7 @@ try {
   await expect(page.getByLabel('Detail title', { exact: true })).toHaveValue('Search details');
   await expect(page.getByRole('button', { name: 'Export video', exact: true })).toBeEnabled();
   const htmlDownload = page.waitForEvent('download'); await page.getByRole('button', { name: 'Download animation HTML', exact: true }).click();
+  await page.getByRole('button', { name: 'Download file', exact: true }).click();
   const htmlPath = resolve('test-results/animation-details-offline.html'); await (await htmlDownload).saveAs(htmlPath);
   for (const format of ['mp4', 'webm']) {
     await page.getByLabel('Video format', { exact: true }).selectOption(format);

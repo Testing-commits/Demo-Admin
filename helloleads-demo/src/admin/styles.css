@@ -41,3 +41,15 @@ label,.step-name,.step-operations button,.tool-group button,.canvas-popup{font-s
   .canvas-popup p{margin:4px 0}
   .workbench .validation{position:absolute;bottom:8px;max-height:70px}
 }
+
+.html-download{width:min(450px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:22px;border:1px solid var(--border);border-radius:12px;color:var(--ink);background:var(--surface)}
+.html-download::backdrop{background:#20342c77}
+.html-download h2{font-size:20px;margin:0 0 12px}
+.html-download fieldset{padding:0;border:0;margin:0;min-width:0}
+.html-download legend{font-size:14px;margin-bottom:12px}
+.layout-choice{display:flex;flex-direction:row;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--border);border-radius:7px;margin:0 0 6px;cursor:pointer}
+.layout-choice:has(:checked){background:#edf6f1;border-color:var(--accent)}
+.layout-choice input{width:auto;accent-color:var(--accent)}
+.layout-choice strong,.layout-choice small{display:block}.layout-choice strong{font-size:14px}.layout-choice small{font-size:12px;color:var(--muted);line-height:1.4}
+.export-description{margin:12px 0 0}.html-download [role=alert]{color:#95352e}
+@media(max-width:640px){.studio-header>.archive-export{order:4;font-size:12px}.studio-header .tour-title{flex:1 1 55%}.html-download{padding:16px}}

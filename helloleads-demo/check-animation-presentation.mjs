@@ -76,6 +76,9 @@ try {
   await expect(page.locator('.full-preview')).toHaveCount(0);
   const download = page.waitForEvent('download');
   await click('Download animation HTML');
+  await expect(page.getByRole('radio', { name: /Animation only/ })).toBeChecked();
+  await page.getByRole('radio', { name: /Full-screen animation/ }).check();
+  await page.getByRole('button', { name: 'Download file', exact: true }).click();
   await mkdir('test-results', { recursive: true });
   const path = resolve('test-results/video-only-preview.html');
   await (await download).saveAs(path);
@@ -83,7 +86,8 @@ try {
   const visitor = await offline.newPage();
   visitor.on('pageerror', e => errors.push(e.message));
   await visitor.goto(pathToFileURL(path).href);
-  await expect(visitor.locator('nav')).toBeHidden();
+  await expect(visitor.locator('#play')).toBeVisible();
+  await expect(visitor.locator('#seek')).toBeHidden();
   await expect(visitor.locator('#resume')).toBeVisible();
   await expect(visitor.locator('#resume')).toBeInViewport();
   const stop = await visitor.locator('#seek').inputValue();
@@ -109,5 +113,5 @@ try {
   }, [...await readFile(moviePath)]);
   assert.deepEqual(dimensions, [1600, 900]);
   assert.deepEqual(errors, []);
-  console.log('Step-specific settings, inherited zoom and details, full-screen HiDPI preview and offline video-only playback passed.');
+  console.log('Step-specific settings, inherited zoom and details, full-screen HiDPI preview and offline minimal-control playback passed.');
 } finally { await browser.close(); }

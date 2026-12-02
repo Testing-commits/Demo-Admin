@@ -115,6 +115,7 @@ try {
   await page.screenshot({ path: 'test-results/edited-target-effects.png', fullPage: true });
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download HTML', exact: true }).click();
+  await page.getByRole('button', { name: 'Download file', exact: true }).click();
   const download = await downloadPromise, file = resolve('test-results/image-tools-tour.html'); await download.saveAs(file);
   assert.equal(((await readFile(file, 'utf8')).match(/data:image\/png;base64,/g) || []).length, 2);
   await context.close();

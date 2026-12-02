@@ -32,6 +32,7 @@ try {
 
   const tourDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download HTML', exact: true }).click();
+  await page.getByRole('button', { name: 'Download file', exact: true }).click();
   const tourPath = resolve('test-results/lan-tour.html');
   await (await tourDownload).saveAs(tourPath);
   assert.match(await readFile(tourPath, 'utf8'), /<title>LAN shared tour check<\/title>/);
@@ -44,6 +45,7 @@ try {
   await expect(page.getByRole('button', { name: 'Export video', exact: true })).toBeDisabled();
   const animationDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download animation HTML', exact: true }).click();
+  await page.getByRole('button', { name: 'Download file', exact: true }).click();
   const animationPath = resolve('test-results/lan-animation.html');
   await (await animationDownload).saveAs(animationPath);
   await expect(page.getByRole('status').first()).toHaveText('Saved');

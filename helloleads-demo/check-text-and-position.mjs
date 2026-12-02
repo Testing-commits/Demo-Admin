@@ -130,6 +130,7 @@ try {
   await page.screenshot({ path: 'test-results/formatting-phone.png', fullPage: true });
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download HTML', exact: true }).click();
+  await page.getByRole('button', { name: 'Download file', exact: true }).click();
   const download = await downloadPromise, path = resolve('test-results/formatted-tour.html');
   await download.saveAs(path);
   const html = await readFile(path, 'utf8'); assert.ok(html.includes('&lt;script&gt;literal&lt;/script&gt;')); assert.ok(!html.includes('<script>literal'));

@@ -166,6 +166,7 @@ try {
   await page.setViewportSize({ width: 1440, height: 1000 });
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download HTML', exact: true }).click();
+  await page.getByRole('button', { name: 'Download file', exact: true }).click();
   const download = await downloadPromise; await download.saveAs(output);
   const html = await readFile(output, 'utf8');
   assert.equal((html.match(/data:image\/png;base64,/g) || []).length, 5, 'Only referenced image payloads, one each');
@@ -195,6 +196,7 @@ try {
   await expect(page.getByText('Could not save', { exact: true })).toBeVisible();
   const unsavedDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download HTML', exact: true }).click();
+  await page.getByRole('button', { name: 'Download file', exact: true }).click();
   const unsaved = await unsavedDownload; await unsaved.saveAs(resolve('test-results/unsaved.html'));
   assert.ok((await readFile('test-results/unsaved.html', 'utf8')).includes('Unsaved after an interrupted transaction.'));
   await page.getByRole('button', { name: 'Retry save' }).click();

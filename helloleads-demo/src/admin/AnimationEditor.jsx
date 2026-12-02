@@ -4,9 +4,7 @@ import { newAnimation, newScene, moveScene, outputSize, compileTimeline, validat
 import { drawAnimationFrame, captionLayout, detailLayout, resizePreview } from '../animation/renderer.js';
 import { loadAnimationImages } from '../animation/assets.js';
 import { destination, popupPauseBetween, popupSceneAt } from '../animation/timeline.js';
-import { renderAnimationHtml } from '../animation/render-html.js';
-import { animationRuntime } from '../animation/player-source.js';
-import { encodeBlob } from '../tour/storage.js';
+import { downloadFile } from './download.js';
 import { uid } from '../tour/model.js';
 import { contentsCss, openTourContents } from '../tour/contents.js';
 import { popupPositions } from '../tour/geometry.js';
@@ -14,12 +12,7 @@ import AnimationDetails from './AnimationDetails.jsx';
 import TextField from './TextField.jsx';
 
 const seconds = ms => (ms / 1000).toFixed(1);
-function download(blob, title, extension) {
-  const url = URL.createObjectURL(blob), link = document.createElement('a');
-  link.href = url; link.download = `${title.replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 80) || 'tour'}-animation.${extension}`;
-  link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-export default function AnimationEditor({ project, urls, onChange, getSnapshot, onEditStep }) {
+export default function AnimationEditor({ project, urls, onChange, getSnapshot, onDownloadHtml, onEditStep }) {
   const animation = project.animation, known = animation?.version === 1 && Array.isArray(animation.scenes);
   const [selected, setSelected] = useState(null), [time, setTime] = useState(0), [playing, setPlaying] = useState(false);
   const [autoPaused, setAutoPaused] = useState(null);
@@ -153,8 +146,8 @@ export default function AnimationEditor({ project, urls, onChange, getSnapshot, 
     const scenes = [...animation.scenes], index = scenes.findIndex(s => s.id === selected); scenes.splice(index + 1, 0, next);
     update({ ...animation, scenes }); setSelected(next.id);
   }
-  async function generate(video) {
-    setPlaying(false); setMessage(''); setProgress(0); setJob(video ? 'video' : 'html');
+  async function exportVideo() {
+    setPlaying(false); setMessage(''); setProgress(0); setJob('video');
     const controller = new AbortController(); abort.current = controller;
     let resources;
     try {
@@ -163,20 +156,12 @@ export default function AnimationEditor({ project, urls, onChange, getSnapshot, 
       if (found.length) throw new Error(found.map(i => i.message).join(' '));
       const timeline = compileTimeline(snapshot.project, a);
       resources = await loadAnimationImages(timeline, snapshot.blobs, controller.signal);
-      if (video) {
-        const exporter = await import('../animation/export-video.js'), dimensions = outputSize(a.aspect, a.resolution, timeline.scenes.map(s => s.asset));
-        const choice = (await exporter.videoFormats(dimensions.width, dimensions.height, a.fps)).find(f => f.id === format);
-        if (!choice) throw new Error('This video format is unavailable. Choose another format or download animation HTML.');
-        const output = document.createElement('canvas'); output.width = dimensions.width; output.height = dimensions.height;
-        const blob = await exporter.exportVideo({ canvas: output, durationMs: timeline.durationMs, fps: a.fps, format: choice.id, codec: choice.codec, signal: controller.signal, onProgress: setProgress, draw: t => drawAnimationFrame(output, timeline, t, resources.images) });
-        download(blob, snapshot.project.title, choice.id); setMessage(`${choice.label} download created. ${seconds(timeline.durationMs)} seconds at ${a.fps} fps.`);
-      } else {
-        const encoded = new Map();
-        for (const id of new Set(timeline.scenes.map(s => s.asset.id))) { controller.signal.throwIfAborted(); encoded.set(id, await encodeBlob(snapshot.blobs.get(id))); }
-        controller.signal.throwIfAborted();
-        download(new Blob([renderAnimationHtml(snapshot.project, a, encoded, animationRuntime)], { type: 'text/html;charset=utf-8' }), snapshot.project.title, 'html');
-        setMessage('Animation HTML download created. It plays offline with its screenshots included.');
-      }
+      const exporter = await import('../animation/export-video.js'), dimensions = outputSize(a.aspect, a.resolution, timeline.scenes.map(s => s.asset));
+      const choice = (await exporter.videoFormats(dimensions.width, dimensions.height, a.fps)).find(f => f.id === format);
+      if (!choice) throw new Error('This video format is unavailable. Choose another format or download animation HTML.');
+      const output = document.createElement('canvas'); output.width = dimensions.width; output.height = dimensions.height;
+      const blob = await exporter.exportVideo({ canvas: output, durationMs: timeline.durationMs, fps: a.fps, format: choice.id, codec: choice.codec, signal: controller.signal, onProgress: setProgress, draw: t => drawAnimationFrame(output, timeline, t, resources.images) });
+      downloadFile(blob, snapshot.project.title, `-animation.${choice.id}`); setMessage(`${choice.label} download created. ${seconds(timeline.durationMs)} seconds at ${a.fps} fps.`);
     } catch (e) { setMessage(e.name === 'AbortError' ? 'Export canceled. Your scenes are unchanged.' : `Could not export: ${e.message}`); }
     finally { resources?.dispose(); abort.current = null; setJob(null); }
   }
@@ -203,8 +188,8 @@ export default function AnimationEditor({ project, urls, onChange, getSnapshot, 
         {errors.length > 0 && <div className="animation-issues" role="alert">{errors.map((e, i) => <button key={i} onClick={() => { if (e.sceneId) { setSelected(e.sceneId); setPane('settings'); } }}>{e.message}</button>)}</div>}
       </main>
       <aside className="animation-settings" aria-label="Animation settings">
-        <section className="animation-export" aria-label="Animation downloads"><h3>Download animation</h3><div><label>Video format<select aria-label="Video format" value={format} disabled={!!job || checking || !formats.length} onChange={e => setFormat(e.target.value)}>{formats.map(f => <option key={f.id} value={f.id}>{f.label}</option>)}</select></label><button className="primary" disabled={!valid || !images || !!job || checking || !formats.length} onClick={() => generate(true)}><Download size={15}/>Export video</button><button disabled={!valid || !images || !!job} onClick={() => generate(false)}>Download animation HTML</button></div>
-          {checking && <p className="hint">Checking video formats…</p>}{!checking && !formats.length && <p className="hint">{globalThis.isSecureContext === false ? 'Video export requires HTTPS or localhost. Preview and animation HTML downloads are available on this Wi-Fi address.' : 'Video encoding is unavailable in this browser. Animation HTML is available.'}</p>}{job && <div className="animation-progress" role="status"><progress max="1" value={progress}/><span>{job === 'video' ? `Exporting video · ${Math.round(progress * 100)}%` : 'Preparing HTML…'}</span><button onClick={() => abort.current?.abort()}>Cancel export</button></div>}{message && <p role="status" className="animation-message">{message}</p>}
+        <section className="animation-export" aria-label="Animation downloads"><h3>Download animation</h3><div><label>Video format<select aria-label="Video format" value={format} disabled={!!job || checking || !formats.length} onChange={e => setFormat(e.target.value)}>{formats.map(f => <option key={f.id} value={f.id}>{f.label}</option>)}</select></label><button className="primary" disabled={!valid || !images || !!job || checking || !formats.length} onClick={exportVideo}><Download size={15}/>Export video</button><button disabled={!valid || !images || !!job} onClick={() => { setPlaying(false); onDownloadHtml(); }}>Download animation HTML</button></div>
+          {checking && <p className="hint">Checking video formats…</p>}{!checking && !formats.length && <p className="hint">{globalThis.isSecureContext === false ? 'Video export requires HTTPS or localhost. Preview and animation HTML downloads are available on this Wi-Fi address.' : 'Video encoding is unavailable in this browser. Animation HTML is available.'}</p>}{job && <div className="animation-progress" role="status"><progress max="1" value={progress}/><span>Exporting video · {Math.round(progress * 100)}%</span><button onClick={() => abort.current?.abort()}>Cancel export</button></div>}{message && <p role="status" className="animation-message">{message}</p>}
         </section>
         <h3>Output</h3><label>Aspect ratio<select aria-label="Animation aspect ratio" value={animation.aspect} onChange={e => update({ ...animation, aspect: e.target.value })}><option value="16:9">Landscape · 16:9</option><option value="9:16">Portrait · 9:16</option><option value="1:1">Square · 1:1</option></select></label><div className="two-fields"><label>Resolution<select aria-label="Animation resolution" value={animation.resolution} onChange={e => update({ ...animation, resolution: e.target.value === 'source' ? 'source' : Number(e.target.value) })}><option value="source">Match screenshots</option><option value="720">720p</option><option value="1080">1080p</option><option value="2160">2160p</option></select></label><label>Frame rate<select aria-label="Animation frame rate" value={animation.fps} onChange={e => update({ ...animation, fps: Number(e.target.value) })}><option value="24">24 fps</option><option value="30">30 fps</option></select></label></div>
         <label className="animation-check"><input type="checkbox" checked={!!animation.videoOnly} onChange={e => update({ ...animation, videoOnly: e.target.checked })}/>Video only (hide playback controls)</label>
@@ -219,7 +204,7 @@ export default function AnimationEditor({ project, urls, onChange, getSnapshot, 
           <label className="animation-check"><input type="checkbox" checked={scene.click} onChange={e => changeScene({ click: e.target.checked, clickPopup: { ...clickPopup, enabled: e.target.checked && showDetails } })}/>Simulate click</label>
           <div className="animation-popup-settings"><label className="animation-check"><input type="checkbox" checked={!!showDetails} disabled={!scene.click || !destination(item)} onChange={e => changePopup({ enabled: e.target.checked })}/>Show details after click</label>
             {clickPopup.enabled != null && <button className="text-button" onClick={() => changePopup({ enabled: null })}>Use source step click setting</button>}
-            {showDetails && <><p className="hint">Preview and HTML pause until Resume. Videos show details for the reading time below, then continue.</p><label>Video reading time (s)<input aria-label="Popup reading time (s)" type="number" min="0.5" max="30" step="0.5" value={clickPopup.holdMs / 1000} onChange={e => changePopup({ holdMs: Number(e.target.value) * 1000 })}/></label><p className="hint">Adds {seconds(clickPopup.holdMs)} seconds to this scene.</p>
+            {showDetails && <><p className="hint">Preview and HTML players with controls pause for Resume. Videos and animation-only HTML show details for the reading time below.</p><label>Video reading time (s)<input aria-label="Popup reading time (s)" type="number" min="0.5" max="30" step="0.5" value={clickPopup.holdMs / 1000} onChange={e => changePopup({ holdMs: Number(e.target.value) * 1000 })}/></label><p className="hint">Adds {seconds(clickPopup.holdMs)} seconds to this scene.</p>
               <label>Popup position<select aria-label="Video popup position" value={clickPopup.placement ?? 'source'} onChange={e => changePopup({ placement: e.target.value })}>{popupPlacements.map(value => <option key={value} value={value}>{value === 'source' ? 'Use source step' : popupPositions[value]}</option>)}</select></label>
               <label>Popup width<select value={clickPopup.size ?? 'source'} onChange={e => changePopup({ size: e.target.value === 'source' ? null : e.target.value })}><option value="source">Use source step</option><option value="compact">Compact</option><option value="standard">Standard</option><option value="wide">Wide</option></select></label>
               <label className="animation-check"><input type="checkbox" checked={clickPopup.backdrop ?? true} onChange={e => changePopup({ backdrop: e.target.checked })}/>Show backdrop behind popup</label>

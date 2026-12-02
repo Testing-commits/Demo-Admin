@@ -73,6 +73,7 @@ try {
   assert.deepEqual(await page.locator('.scene-select').allTextContents(), order);
   const htmlDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download animation HTML', exact: true }).click();
+  await page.getByRole('button', { name: 'Download file', exact: true }).click();
   const html = await htmlDownload, htmlPath = resolve('test-results/animation-offline.html'); await html.saveAs(htmlPath);
   const htmlText = await readFile(htmlPath, 'utf8');
   assert.equal((htmlText.match(/data:image\/png;base64,/g) || []).length, 2);

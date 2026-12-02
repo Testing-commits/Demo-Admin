@@ -88,6 +88,7 @@ try {
   assert.equal(saved.steps[0].popup.placement, 'above', 'Video placement preserves the source tour');
   await expect(page.getByRole('button', { name: 'Export video', exact: true })).toBeEnabled();
   const htmlDownload = page.waitForEvent('download'); await page.getByRole('button', { name: 'Download animation HTML', exact: true }).click();
+  await page.getByRole('button', { name: 'Download file', exact: true }).click();
   const htmlPath = resolve('test-results/animation-appearance-offline.html'); await (await htmlDownload).saveAs(htmlPath);
   for (const format of ['mp4', 'webm']) {
     await page.getByLabel('Video format', { exact: true }).selectOption(format);

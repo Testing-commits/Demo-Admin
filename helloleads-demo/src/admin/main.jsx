@@ -10,6 +10,8 @@ import { effectCss } from '../tour/effects.js';
 import { newProject, newStep, sampleProject, uid, reorderStep, incomingLinks, deleteStep, validateProject } from '../tour/model.js';
 import { listProjects, loadProject, saveProject, decodeUpload, encodeBlob } from '../tour/storage.js';
 import { renderTourHtml } from '../tour/render-html.js';
+import HtmlDownload from './HtmlDownload.jsx';
+import { downloadFile } from './download.js';
 import './styles.css';
 import './animation.css';
 
@@ -25,6 +27,29 @@ function App() {
   const [remove, setRemove] = useState(null), [replacement, setReplacement] = useState('sequence'), [notice, setNotice] = useState('');
   const [snap, setSnap] = useState(true), [imageEdit, setImageEdit] = useState(null);
   const [workspaceView, setWorkspaceView] = useState('tour');
+  const [htmlDialog, setHtmlDialog] = useState(false);
+  const archiveInput = useRef(null);
+  function getSnapshot() {
+    return { project: structuredClone(session.current.project), blobs: new Map(session.current.blobs) };
+  }
+  async function exportArchive() {
+    const snapshot = getSnapshot();
+    setBusy(true);
+    try {
+      const { exportProjectArchive } = await import('../tour/project-archive.js');
+      downloadFile(await exportProjectArchive(snapshot.project, snapshot.blobs), snapshot.project.title, '.tour.zip');
+    } catch (e) { setError({ message: e.message }); } finally { setBusy(false); }
+  }
+  async function importArchive(file) {
+    if (!file) return;
+    setBusy(true); setError(null);
+    try {
+      const { importProjectArchive } = await import('../tour/project-archive.js');
+      const { project, blobs } = await importProjectArchive(file);
+      project.revision = await saveProject(project, blobs, 0);
+      open(project, blobs);
+    } catch (e) { setError({ message: e.message }); } finally { setBusy(false); }
+  }
   const session = useRef(null), timer = useRef(null), uploadInput = useRef(null), dragStep = useRef(null), urlCache = useRef({}), previewReturn = useRef(null);
   const step = project?.steps.find(s => s.id === selected), asset = project?.assets.find(a => a.id === step?.assetId);
   useEffect(() => { listProjects().then(setDrafts).catch(e => setError({ message: `Local drafts unavailable: ${e.message}` })); }, []);
@@ -167,11 +192,8 @@ function App() {
       }));
       const html = renderTourHtml(snapshot, new Map(encoded), { entryStepId: fromHere ? selected : snapshot.entryStepId });
       if (download) {
-        const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
-        const link = document.createElement('a'); link.href = url;
-        const filename = snapshot.title.replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-|-$/g, '').slice(0, 90) || 'screenshot-tour';
-        link.download = (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(filename) ? `tour-${filename}` : filename) + '.html';
-        link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); setNotice('HTML download created. Open the downloaded file to play your tour.');
+        downloadFile(new Blob([html], { type: 'text/html;charset=utf-8' }), snapshot.title, '.html');
+        setNotice('HTML download created. Open the downloaded file to play your tour.');
       } else { previewReturn.current = document.activeElement; setPreview(html); }
     } catch (e) { setError({ message: `Could not generate tour: ${e.message}` }); } finally { setBusy(false); }
   }
@@ -206,14 +228,14 @@ function App() {
     catch (e) { setError({ message: e.message }); }
   }
   const errorBlock = error && <div role="alert" className="error-banner"><span>{error.message} {project && ' Your current edits remain available for preview and download.'}</span>{project && <button onClick={flush}>Retry save</button>}{project && <button onClick={saveCopy}>Save as a new draft</button>}{error.conflict && <button onClick={reloadSaved}>Reload saved draft</button>}<button aria-label="Dismiss error" onClick={() => setError(null)}><X size={16}/></button></div>;
-  if (!project) return <div className="home"><header><Brand/><a href="./">View sample tour</a></header><main><div className="home-title"><h1>Screenshot tours</h1><p>Turn a product walkthrough into a file anyone can open.</p></div>{errorBlock}<div className="home-actions"><button className="primary" disabled={busy} onClick={() => create()}><Plus size={17}/>New tour</button><button disabled={busy} onClick={() => create(true)}>Edit sample tour</button></div><section className="draft-list"><h2>Local drafts</h2><p className="hint">Saved in this browser on this device.</p>{drafts.length ? drafts.sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0)).map(p => <button className="draft-row" key={p.id} disabled={busy} onClick={() => choose(p.id)}><span><strong>{p.title}</strong><small>{p.steps.length} steps · {p.assets.length} screenshots</small></span><span>{p.updatedAt ? new Date(p.updatedAt).toLocaleDateString() : 'Draft'} →</span></button>) : <div className="first-draft"><p>No saved tours yet.</p><p>Start with your screenshots, or explore the six-step sample tour.</p></div>}</section></main><footer>No account needed. Your screenshots stay in your browser until you export.</footer></div>;
+  if (!project) return <div className="home"><header><Brand/><a href="./">View sample tour</a></header><main><div className="home-title"><h1>Screenshot tours</h1><p>Turn a product walkthrough into a file anyone can open.</p></div>{errorBlock}<div className="home-actions"><button className="primary" disabled={busy} onClick={() => create()}><Plus size={17}/>New tour</button><button disabled={busy} onClick={() => create(true)}>Edit sample tour</button><button disabled={busy} onClick={() => archiveInput.current.click()}>Import project</button><input ref={archiveInput} type="file" hidden accept=".zip,application/zip" aria-label="Import project ZIP" onChange={e => { const file = e.target.files[0]; e.target.value = ''; importArchive(file); }}/></div><section className="draft-list"><h2>Local drafts</h2><p className="hint">Saved in this browser on this device.</p>{drafts.length ? drafts.sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0)).map(p => <button className="draft-row" key={p.id} disabled={busy} onClick={() => choose(p.id)}><span><strong>{p.title}</strong><small>{p.steps.length} steps · {p.assets.length} screenshots</small></span><span>{p.updatedAt ? new Date(p.updatedAt).toLocaleDateString() : 'Draft'} →</span></button>) : <div className="first-draft"><p>No saved tours yet.</p><p>Start with your screenshots, or explore the six-step sample tour.</p></div>}</section></main><footer>No account needed. Your screenshots stay in your browser until you export.</footer></div>;
   return <div className="studio">
     <style>{effectCss}</style>
-    <header className="studio-header"><button className="icon-button" aria-label="Back to projects" onClick={projects} disabled={!!uploading.length}><ArrowLeft size={18}/></button><Brand/><div className="tour-title"><h1 className="sr-only">Tour editor</h1><input aria-label="Tour title" value={project.title} onChange={e => edit(p => ({ ...p, title: e.target.value }))}/><span role="status" className={status === 'Could not save' ? 'save-error' : ''}>{status}</span></div>{workspaceView === 'tour' && <div className="header-actions"><button onClick={() => generate(false, false)} disabled={busy || !!uploading.length}><Play size={16}/>Preview</button><button className="primary" onClick={() => generate(false, true)} disabled={busy || !!uploading.length}><Download size={16}/>Download HTML</button></div>}</header>
+    <header className="studio-header"><button className="icon-button" aria-label="Back to projects" onClick={projects} disabled={!!uploading.length}><ArrowLeft size={18}/></button><Brand/><div className="tour-title"><h1 className="sr-only">Tour editor</h1><input aria-label="Tour title" value={project.title} onChange={e => edit(p => ({ ...p, title: e.target.value }))}/><span role="status" className={status === 'Could not save' ? 'save-error' : ''}>{status}</span></div><button className="archive-export" disabled={busy || !!uploading.length} title="Export project with screenshots" onClick={exportArchive}>Export project</button>{workspaceView === 'tour' && <div className="header-actions"><button onClick={() => generate(false, false)} disabled={busy || !!uploading.length}><Play size={16}/>Preview</button><button className="primary" onClick={() => setHtmlDialog(true)} disabled={busy || !!uploading.length}><Download size={16}/>Download HTML</button></div>}</header>
     {errorBlock}
     <div className="workspace-tabs" role="tablist" aria-label="Workspace" onKeyDown={e => { if (['ArrowLeft', 'ArrowRight'].includes(e.key) && !uploading.length) { e.preventDefault(); const next = workspaceView === 'tour' ? 'animation' : 'tour'; setWorkspaceView(next); e.currentTarget.querySelector(`#${next}-tab`).focus(); } }}><button id="tour-tab" role="tab" aria-controls="tour-panel" tabIndex={workspaceView === 'tour' ? 0 : -1} aria-selected={workspaceView === 'tour'} disabled={!!uploading.length} onClick={() => setWorkspaceView('tour')}>Tour editor</button><button id="animation-tab" role="tab" aria-controls="animation-panel" tabIndex={workspaceView === 'animation' ? 0 : -1} aria-selected={workspaceView === 'animation'} disabled={!!uploading.length} onClick={() => setWorkspaceView('animation')}>Animation</button></div>
     <div className="workspace-panel" role="tabpanel" id={`${workspaceView}-panel`} aria-labelledby={`${workspaceView}-tab`}>
-    {workspaceView === 'animation' ? <AnimationEditor project={project} urls={urls} onChange={animation => edit(p => ({ ...p, animation }))} getSnapshot={() => ({ project: structuredClone(session.current.project), blobs: new Map(session.current.blobs) })} onEditStep={id => { if (id) setSelected(id); setWorkspaceView('tour'); setPanel('canvas'); }}/> : <>
+    {workspaceView === 'animation' ? <AnimationEditor project={project} urls={urls} onChange={animation => edit(p => ({ ...p, animation }))} getSnapshot={getSnapshot} onDownloadHtml={() => setHtmlDialog(true)} onEditStep={id => { if (id) setSelected(id); setWorkspaceView('tour'); setPanel('canvas'); }}/> : <>
     <div className="mobile-tabs"><button aria-pressed={panel === 'steps'} onClick={() => setPanel('steps')}><PanelLeft size={16}/>Steps ({project.steps.length})</button><button aria-pressed={panel === 'canvas'} onClick={() => setPanel('canvas')}>Canvas</button><button aria-pressed={panel === 'inspector'} onClick={() => setPanel('inspector')}><SlidersHorizontal size={16}/>Properties</button></div>
     <div className={`editor-layout panel-${panel}`}>
       <aside className="step-panel" aria-label="Tour steps"><div className="panel-heading"><h2>Steps</h2><span>{project.steps.length}</span></div><button className="add-step" onClick={() => addStep()}><Plus size={16}/>Add step</button><ol className="steps">{project.steps.map((s, index) => <li key={s.id} draggable onDragStart={e => { dragStep.current = s.id; e.dataTransfer.effectAllowed = 'move'; }} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); if (dragStep.current) edit(p => reorderStep(p, dragStep.current, index)); dragStep.current = null; }}>
@@ -234,6 +256,7 @@ function App() {
     </div>
     </>}
     </div>
+    {htmlDialog && <HtmlDownload project={project} fromTour={workspaceView === 'tour'} getSnapshot={getSnapshot} downloadTour={() => generate(false, true)} onDescription={description => edit(p => ({ ...p, description }))} onClose={() => setHtmlDialog(false)}/>}
     {imageEdit && <ImageEditor asset={project.assets.find(a => a.id === imageEdit.assetId)} url={urls[imageEdit.assetId]} onApply={applyImageEdit} onClose={() => setImageEdit(null)}/>}
     {remove && <div className="modal-backdrop"><section className="confirm-modal" role="dialog" aria-modal="true" aria-label={remove.kind === 'step' ? 'Delete step' : 'Remove screenshot'}><h2>{remove.kind === 'step' ? 'Delete this step?' : 'Remove this screenshot?'}</h2>{remove.kind === 'step' ? <><p>{incomingLinks(project, remove.id).length ? `Linked from: ${incomingLinks(project, remove.id).map(s => s.name).join(', ')}. Choose where those links should go.` : 'Other steps keep their current configuration.'}</p><label>Redirect incoming links<select value={replacement} onChange={e => setReplacement(e.target.value)}><option value="sequence">Next in sequence</option>{project.steps.filter(s => s.id !== remove.id).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label></> : <><p>{project.steps.filter(s => s.assetId === remove.id).map(s => s.name).join(', ') || 'No steps use this screenshot.'}</p>{project.steps.some(s => s.assetId === remove.id) && <label>Replacement image<select value={replacement} onChange={e => setReplacement(e.target.value)}><option value="">Choose a replacement</option>{project.assets.filter(a => a.id !== remove.id).map(a => <option key={a.id} value={a.id}>{a.filename}</option>)}</select></label>}</>}<div className="modal-actions"><button autoFocus onClick={() => setRemove(null)}>Cancel</button><button className="primary" disabled={remove.kind === 'asset' && project.steps.some(s => s.assetId === remove.id) && !replacement} onClick={removeConfirmed}>{remove.kind === 'step' ? 'Delete step' : 'Remove image'}</button></div></section></div>}
     {preview && <div className="preview-modal" role="dialog" aria-modal="true" aria-label="Tour preview" onKeyDown={e => { if (e.key === 'Escape') endPreview(); }}><header><h2>Tour preview</h2><label>Viewport<select value={previewWidth} onChange={e => setPreviewWidth(e.target.value)}><option value="100%">Desktop</option><option value="768px">Tablet · 768 px</option><option value="390px">Phone · 390 px</option></select></label><button autoFocus onClick={endPreview}><X size={17}/>End preview</button></header><div className="preview-well"><iframe title="Generated tour preview" sandbox="allow-scripts" srcDoc={preview} style={{ width: previewWidth }}/></div></div>}

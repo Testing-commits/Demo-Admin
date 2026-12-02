@@ -43,6 +43,7 @@ try {
   });
   const compiled = compileTimeline(project, project.animation);
   const htmlDownload = page.waitForEvent('download'); await page.getByRole('button', { name: 'Download animation HTML', exact: true }).click();
+  await page.getByRole('button', { name: 'Download file', exact: true }).click();
   const htmlPath = resolve('test-results/animation-transitions-offline.html'); await (await htmlDownload).saveAs(htmlPath);
   for (const format of ['mp4', 'webm']) {
     await page.getByLabel('Video format', { exact: true }).selectOption(format);

@@ -104,6 +104,10 @@ Share `http://YOUR-WIFI-IP:5175/admin.html`. Keep that terminal running and pres
 
 Everyone gets their own browser-local draft library. Hosting the app does not share your drafts or uploaded screenshots, and opening the Wi-Fi URL on the host also uses a different library from `localhost`. To show someone a finished tour, send **Download HTML**, **Download animation HTML**, or an exported video. The downloaded files work without this host remaining online.
 
+**Download HTML** offers the interactive tour and three animation layouts. **Download animation HTML** opens the same three animation layouts from the Animation tab. Choose **Full-screen animation** for play/pause and a full-screen toggle, **Title, description and controls** for a titled player with an optional introduction, or **Animation only** for automatic playback with timed pop-ups.
+
+To move an editable draft between browsers or devices, choose **Export project** in the editor. The `.tour.zip` contains the draft, animation settings and every original screenshot in the library. On the destination device, open the project list and choose **Import project**. Each import creates a separate local draft.
+
 Over Wi-Fi HTTP, visitors can create and save drafts, upload screenshots, preview tours and animations, and download HTML. MP4/WebM encoding needs a browser that supports [VideoEncoder in a secure context](https://developer.mozilla.org/en-US/docs/Web/API/VideoEncoder). For video export, use localhost on the host computer or put the app behind HTTPS with a certificate trusted by every client. An untrusted self-signed certificate or changing the URL text to `https://` is not an HTTPS setup. The app shows a specific message when Wi-Fi HTTP prevents video encoding.
 
 ### If another device cannot connect

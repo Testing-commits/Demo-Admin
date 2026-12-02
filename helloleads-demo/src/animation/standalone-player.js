@@ -1,8 +1,20 @@
-function standalonePlayer(compiled, sources, browse) {
+function standalonePlayer(compiled, sources, browse, layout) {
   const canvas = document.getElementById('animation'), play = document.getElementById('play'), restart = document.getElementById('restart'), seek = document.getElementById('seek'), label = document.getElementById('time'), message = document.getElementById('message'), reduced = document.getElementById('reduced');
   const popup = document.getElementById('details'), title = document.getElementById('detail-title'), body = document.getElementById('detail-body'), resume = document.getElementById('resume'), close = document.getElementById('close-details'), stage = canvas.parentElement;
   const scenesButton = document.getElementById('scenes');
-  const videoOnly = compiled.settings.videoOnly, focusControl = videoOnly ? canvas : play;
+  const only = layout === 'only', minimal = layout === 'minimal';
+  const fullscreen = document.getElementById('fullscreen');
+  if (fullscreen) {
+    fullscreen.hidden = !document.fullscreenEnabled;
+    fullscreen.onclick = async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch { fullscreen.hidden = true; }
+    };
+    document.addEventListener('fullscreenchange', () => { fullscreen.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
+  }
+  const videoOnly = only || (layout == null && compiled.settings.videoOnly), focusControl = videoOnly ? canvas : play;
   const images = new Map(); let time = 0, running = false, raf, started, offset, lastScene, lastState, popupId;
   reduced.checked = compiled.settings.reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
   compiled.settings.reducedMotion = reduced.checked;
@@ -16,10 +28,10 @@ function standalonePlayer(compiled, sources, browse) {
     popup.style.top = `${Math.max(8, Math.min(stage.clientHeight - popup.offsetHeight - 8, y + bounds.top - frame.top))}px`;
   }
   function draw(focus = false) {
-    const state = drawAnimationFrame(canvas, compiled, time, images, { interactive: true }); lastState = state; seek.value = time;
+    const state = drawAnimationFrame(canvas, compiled, time, images, { interactive: !only }); lastState = state; seek.value = time;
     label.textContent = `${format(time)} / ${format(compiled.durationMs)}`;
     if (lastScene !== state.index) { lastScene = state.index; message.textContent = `${state.index + 1} of ${compiled.scenes.length}: ${state.scene.step.name}`; }
-    popup.hidden = !state.popupVisible || running;
+    popup.hidden = only || !state.popupVisible || running;
     if (!popup.hidden) {
       if (popupId !== state.scene.id) {
         popupId = state.scene.id; const content = detailContent(state.scene);
@@ -30,18 +42,18 @@ function standalonePlayer(compiled, sources, browse) {
       positionDetails(); if (focus) resume.focus({ preventScroll: true });
     }
     if (videoOnly) canvas.setAttribute('aria-label', running ? 'Pause video' : 'Play video');
-    play.textContent = running ? 'Pause' : state.popupVisible ? 'Resume' : 'Play';
+    play.textContent = running ? 'Pause' : !only && state.popupVisible ? 'Resume' : 'Play';
   }
   function pause() { running = false; cancelAnimationFrame(raf); }
   function tick(now) {
     if (!running) return;
-    const next = Math.min(compiled.durationMs, offset + now - started), stop = popupPauseBetween(compiled, time, next);
+    const next = Math.min(compiled.durationMs, offset + now - started), stop = !only && popupPauseBetween(compiled, time, next);
     time = stop ? stop.popupStartMs : next;
     if (stop || time >= compiled.durationMs) pause();
     draw(!!stop); if (running) raf = requestAnimationFrame(tick);
   }
   function startPlayback() {
-    const active = popupSceneAt(compiled, time); if (active) time = active.popupEndMs;
+    const active = !only && popupSceneAt(compiled, time); if (active) time = active.popupEndMs;
     if (time >= compiled.durationMs) time = 0;
     running = true; offset = time; started = performance.now(); draw(); raf = requestAnimationFrame(tick);
   }
@@ -76,7 +88,7 @@ function standalonePlayer(compiled, sources, browse) {
     try {
       for (const [id, source] of Object.entries(sources)) { const image = new Image(); image.src = source; await image.decode(); images.set(id, image); }
       if (scenesButton) scenesButton.disabled = false;
-      play.disabled = restart.disabled = seek.disabled = false; if (videoOnly) startPlayback(); else draw();
+      play.disabled = restart.disabled = seek.disabled = false; if (videoOnly || minimal) startPlayback(); else draw();
     } catch { message.setAttribute('role', 'alert'); message.textContent = 'The animation could not load its screenshots. Ask the author for a fresh export.'; }
   })();
 }
