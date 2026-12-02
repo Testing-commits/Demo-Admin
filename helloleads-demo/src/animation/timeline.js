@@ -36,7 +36,7 @@ export function detailContent(scene) {
   const source = scene.step?.popup;
   const choice = scene.clickPopup?.placement ?? 'source';
   const placement = choice === 'source' ? source?.kind === 'dialog' ? 'center' : source?.placement ?? 'auto' : choice;
-  return { ...(scene.clickPopup?.content ?? source), style: source?.style, placement, backdrop: scene.clickPopup?.backdrop ?? true };
+  return { ...(scene.clickPopup?.content ?? source), style: source?.style, size: scene.clickPopup?.size ?? source?.size ?? 'standard', placement, backdrop: scene.clickPopup?.backdrop ?? true };
 }
 export function evaluateTimeline(compiled, timeMs, view) {
   const time = clampTime(timeMs, 0, compiled.durationMs);

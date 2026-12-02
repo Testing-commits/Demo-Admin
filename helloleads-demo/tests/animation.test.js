@@ -155,3 +155,23 @@ test('popup positions use the output frame and keep every preset inside each asp
   const above = detailPosition(anchor, size, { width: 1280, height: 720 }, 'above');
   assert.ok(above.y + size.height < anchor.top, 'Near-button placement clears the clicked point');
 });
+
+test('source-size output, slide details and animation zoom honor scene overrides', () => {
+  const p = sampleProject(), a = newAnimation(p);
+  p.steps[0].showDetailsAfterClick = true;
+  a.zoom = 2.2;
+  a.scenes[1].zoom = 1.3;
+  let c = compileTimeline(p, a);
+  assert.equal(a.resolution, 'source');
+  assert.deepEqual(outputSize(a.aspect, a.resolution, c.scenes.map(s => s.asset)), { width: 1600, height: 900 });
+  assert.deepEqual(outputSize('9:16', 'source', [{ width: 1080, height: 1920 }]), { width: 1080, height: 1920 });
+  assert.equal(c.scenes[0].zoom, 2.2);
+  assert.equal(c.scenes[1].zoom, 1.3);
+  assert.ok(c.scenes[0].popupStartMs > 0);
+  assert.equal(c.scenes[1].popupStartMs, null);
+  a.scenes[0].clickPopup.enabled = false;
+  a.scenes[1].clickPopup.enabled = true;
+  c = compileTimeline(p, a);
+  assert.equal(c.scenes[0].popupStartMs, null);
+  assert.equal(popupPauseBetween(c, 0, c.durationMs).id, a.scenes[1].id);
+});

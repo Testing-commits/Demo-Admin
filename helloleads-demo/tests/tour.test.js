@@ -1,12 +1,23 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { sampleProject, newProject, resolveDestination, reorderStep, deleteStep, validateProject, incomingLinks } from '../src/tour/model.js';
+import { sampleProject, newProject, newStep, uid, resolveDestination, reorderStep, deleteStep, validateProject, incomingLinks } from '../src/tour/model.js';
 import { rectFromPoints, boundTarget, placePopup } from '../src/tour/geometry.js';
 import { renderTourHtml, fragmentIds } from '../src/tour/render-html.js';
 import { steps } from '../src/screens.js';
 
 const available = new Set(['dashboard', 'lists', 'leads', 'calendar']);
+test('LAN HTTP can create drafts and steps without crypto.randomUUID', () => {
+  const original = crypto.randomUUID;
+  crypto.randomUUID = undefined;
+  try {
+    const ids = [newProject().id, newStep().id, ...Array.from({ length: 100 }, () => uid())];
+    assert.equal(new Set(ids).size, ids.length);
+    for (const id of ids) assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    assert.deepEqual(validateProject(sampleProject(), available), []);
+  } finally { crypto.randomUUID = original; }
+});
+
 test('sample retains all pixel targets, IDs and a finish path', () => {
   const p = sampleProject();
   assert.equal(p.steps.length, 6); assert.equal(p.assets.length, 4);

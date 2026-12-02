@@ -1,13 +1,22 @@
 import { screens, steps as sampleSteps } from '../screens.js';
 import { validTextMarks } from './text.js';
+import { popupPositions } from './geometry.js';
 import { effectNames } from './effects.js';
 export const palette = { background: '#FFFFFF', foreground: '#243343', border: '#74A79C', highlight: '#00816C', radiusPx: 8 };
-export const uid = () => crypto.randomUUID();
+export function uid() {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  // LAN HTTP pages lack randomUUID; getRandomValues is available there.
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
 export function newProject(title = 'Untitled tour') {
   return { schemaVersion: 1, id: uid(), title, entryStepId: null, revision: 0, assets: [], steps: [] };
 }
 export function newStep(assetId = null) {
-  return { id: uid(), name: 'New step', assetId, target: null, effect: 'none',
+  return { id: uid(), name: 'New step', zoom: 1, showDetailsAfterClick: false, assetId, target: null, effect: 'none',
     popup: { kind: 'tooltip', placement: 'auto', title: '', body: '', style: { ...palette } },
     hotspotLabel: 'Continue from highlight', next: { kind: 'sequence' }, hotspot: { kind: 'next' } };
 }
@@ -76,13 +85,15 @@ export function validateProject(p, available) {
     if (!s.popup?.title?.trim()) add('Pop-up title is required.', s.id);
     if (!s.popup?.body?.trim()) add('Instruction is required.', s.id);
     for (const field of ['title', 'body']) if (!validTextMarks(s.popup?.[field] ?? '', s.popup?.[`${field}Marks`])) add(`${field === 'title' ? 'Title' : 'Instruction'} formatting is invalid.`, s.id);
+    if (s.zoom !== undefined && (!Number.isFinite(s.zoom) || s.zoom < 1 || s.zoom > 3)) add('Step zoom must be between 1 and 3.', s.id);
     const t = s.target;
     if (s.effect !== undefined && !effectNames.includes(s.effect)) add('Highlight effect is invalid.', s.id);
     if (s.popup?.kind !== 'dialog' && !t) add('Draw a target or choose Dialog.', s.id);
     if (t && (!['rect', 'point'].includes(t.kind) || !Number.isFinite(t.x) || !Number.isFinite(t.y) || t.x < 0 || t.y < 0 || t.x > 1 || t.y > 1 || (t.kind === 'rect' && (!Number.isFinite(t.w) || !Number.isFinite(t.h) || t.w <= 0 || t.h <= 0 || t.x + t.w > 1.00000001 || t.y + t.h > 1.00000001)))) add('Target must fit inside the screenshot.', s.id);
+    if (s.popup?.size !== undefined && !['compact','standard','wide'].includes(s.popup.size)) add('Choose a valid pop-up size.', s.id);
     const style = s.popup?.style ?? {};
     const colorsValid = ['background', 'foreground', 'border', 'highlight'].every(k => /^#[0-9a-f]{6}$/i.test(style[k]));
-    if (!colorsValid || !Number.isFinite(style.radiusPx) || style.radiusPx < 0 || style.radiusPx > 24 || !['tooltip', 'card', 'dialog'].includes(s.popup?.kind) || !['auto', 'above', 'below', 'left', 'right'].includes(s.popup?.placement)) add('Pop-up style is invalid.', s.id);
+    if (!colorsValid || !Number.isFinite(style.radiusPx) || style.radiusPx < 0 || style.radiusPx > 24 || !['tooltip', 'card', 'dialog'].includes(s.popup?.kind) || !Object.hasOwn(popupPositions, s.popup?.placement)) add('Pop-up style is invalid.', s.id);
     if (colorsValid && contrast(style.background, style.foreground) < 4.5) add('Text contrast is low. Choose a darker text or lighter background.', s.id, 'warning');
     for (const action of ['next', 'hotspot']) {
       if (action === 'hotspot' && !t) continue;

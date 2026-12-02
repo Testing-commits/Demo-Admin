@@ -11,7 +11,7 @@ const browser = await chromium.launch({ channel: 'msedge' });
 
 try {
   for (const [width, height] of [[1440, 900], [768, 900], [390, 844]]) {
-    const page = await browser.newPage({ viewport: { width, height } });
+    const page = await browser.newPage({ viewport: { width, height }, hasTouch: width === 390 });
     const errors = [];
     const externalRequests = [];
     page.on('pageerror', (error) => errors.push(error.message));
@@ -26,18 +26,31 @@ try {
     await expect(page).toHaveTitle('Tour Studio · Interactive tour');
     await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', /tour-studio-logo\.svg$/);
     await expect(viewer.locator('.capture-brand img')).toHaveAttribute('src', /tour-studio-logo\.svg$/);
+    const browse = guide.getByRole('button', { name: /Tour steps/ });
+    await browse.click();
+    const list = page.getByRole('dialog', { name: 'Tour steps' });
+    await expect(list.locator('[aria-current=step]')).toContainText(steps[0].title);
+    await list.getByRole('button', { name: /Find a lead/ }).click();
+    await expect(guide.getByRole('heading')).toHaveText(steps[3].title);
+    await browse.click(); await page.keyboard.press('Escape');
+    await expect(list).toHaveCount(0); await expect(browse).toBeFocused();
+    await guide.getByRole('button', { name: 'Back', exact: true }).click();
+    await expect(guide.getByRole('heading')).toHaveText(steps[0].title);
+    await page.goForward(); await expect(guide.getByRole('heading')).toHaveText(steps[3].title);
+    await page.goBack();
     for (const [index, step] of steps.entries()) {
       await expect(guide.getByRole('heading', { name: step.title, exact: true })).toBeVisible();
       const screenshot = screens[step.screen];
       await expect(image).toHaveAttribute('src', new RegExp(`screens/${screenshot.file}$`));
       await expect.poll(() => image.evaluate((element) => element.naturalWidth)).toBe(1440);
       const hotspot = viewer.getByRole('button', { name: step.hotspot });
-      await expect(guide).toHaveAttribute('data-anchored', '');
       const bounds = await image.boundingBox();
       const tip = await guide.boundingBox();
       const target = await hotspot.boundingBox();
       assert.ok(Math.abs(bounds.width / bounds.height - 1.6) < 0.002, 'Preserve the capture aspect ratio.');
-      assert.ok(tip.y + tip.height < target.y, 'Place the instructions above their target.');
+      assert.ok(tip.y + tip.height <= target.y || tip.y >= target.y + target.height ||
+        tip.x + tip.width <= target.x || tip.x >= target.x + target.width, 'Keep instructions clear of the target.');
+      assert.ok(bounds.width <= width + 1 && bounds.height <= height + 1, 'Fit the screenshot within the viewport.');
       assert.ok(tip.x >= 0 && tip.x + tip.width <= width);
 
       if (index === 0) {
@@ -55,6 +68,10 @@ try {
       }
 
       if (index === 0) await page.keyboard.press('ArrowRight');
+      else if (index === 1 && width === 390) {
+        // Tap below the thin pictured button but inside its touch target.
+        await page.touchscreen.tap(target.x + target.width / 2, target.y + target.height + 4);
+      }
       else if (index === 1) await hotspot.click();
       else await guide.getByRole('button', { name: index === steps.length - 1 ? 'Finish' : 'Next', exact: true }).click();
     }

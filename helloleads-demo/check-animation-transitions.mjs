@@ -14,6 +14,7 @@ try {
   page = await context.newPage(); page.on('pageerror', e => errors.push(e.message));
   await page.goto(new URL('admin.html', base).href); await page.getByRole('button', { name: 'Edit sample tour', exact: true }).click();
   await page.getByRole('tab', { name: 'Animation', exact: true }).click(); await page.getByRole('button', { name: 'Create from steps', exact: true }).click();
+  await page.getByLabel('Animation resolution', { exact: true }).selectOption('720');
   for (let count = 6; count > 2; count--) { await page.locator('.scene-select').last().click(); await page.getByRole('button', { name: 'Remove scene', exact: true }).click(); }
   for (let i = 0; i < 2; i++) { await page.locator('.scene-select').nth(i).click(); await page.getByLabel('Cursor travel (s)', { exact: true }).fill('0.6'); await page.getByLabel('Scene duration (s)', { exact: true }).fill('1.6'); }
   await page.getByRole('checkbox', { name: 'Show instructions', exact: true }).check();
@@ -66,7 +67,24 @@ try {
   const offline = await browser.newContext({ offline: true, viewport: { width: 390, height: 844 } }), visitor = await offline.newPage(), network = [];
   visitor.on('pageerror', e => errors.push(e.message)); visitor.on('request', r => { if (/^https?:/.test(r.url())) network.push(r.url()); });
   await visitor.goto(pathToFileURL(htmlPath).href); await expect(visitor.locator('#play')).toBeEnabled();
-  for (const frame of frames.filter(f => f.time >= 1600)) { await visitor.locator('#seek').fill(String(frame.time)); assert.equal(await visitor.locator('#animation').evaluate(c => c.toDataURL()), frame.data, `Offline frame ${frame.time} matches editor`); }
+  for (const frame of frames.filter(f => f.time >= 1600)) {
+    await visitor.locator('#seek').fill(String(frame.time));
+    const maxDifference = await visitor.locator('#animation').evaluate(async (canvas, data) => {
+      const copy = document.createElement('canvas'); copy.width = canvas.width; copy.height = canvas.height;
+      const ctx = copy.getContext('2d', { willReadFrequently: true });
+      async function readPng(url) {
+        const image = new Image(); image.src = url; await image.decode();
+        ctx.drawImage(image, 0, 0);
+        return ctx.getImageData(0, 0, copy.width, copy.height).data;
+      }
+      const expected = await readPng(data), actual = await readPng(canvas.toDataURL());
+      let max = 0;
+      for (let i = 0; i < actual.length; i++) max = Math.max(max, Math.abs(actual[i] - expected[i]));
+      return max;
+    }, frame.data);
+    // High-quality resampling rounds slightly differently on GPU and software canvases.
+    assert.ok(maxDifference <= 2, `Offline frame ${frame.time} differs by at most two channel levels (got ${maxDifference})`);
+  }
   await visitor.locator('#reduced').check(); await visitor.locator('#seek').fill('1600'); assert.equal(await visitor.locator('#animation').evaluate(c => c.toDataURL()), frames.at(-1).data, 'Reduced motion cuts directly to the new focused still');
   const mixed = await visitor.evaluate(compiled => {
     const fixture = structuredClone(compiled); fixture.settings.showInstructions = false; fixture.settings.showCursor = false; fixture.settings.reducedMotion = false;

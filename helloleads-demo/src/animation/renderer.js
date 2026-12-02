@@ -56,7 +56,7 @@ export function paintCaption(ctx, scene, width, height, unit) {
   paintLines(ctx, layout.body, margin + padding, y + padding + layout.title.length * layout.size * 1.5 + 8 * unit, layout.size, layout.size * 1.4); ctx.restore();
 }
 export function animationView(width, height, instructions) {
-  const unit = Math.min(width, height) / 720, margin = 24 * unit;
+  const unit = Math.min(width, height) / 720, margin = instructions ? 24 * unit : 0;
   return { x: margin, y: margin, width: width - margin * 2, height: height - margin * 2 - (instructions ? 214 * unit : 0) };
 }
 export function detailAnchor(state) {
@@ -64,18 +64,12 @@ export function detailAnchor(state) {
   return { left: state.camera.x + point.x * state.scene.asset.width * state.camera.scale, top: state.camera.y + point.y * state.scene.asset.height * state.camera.scale, width: 0, height: 0 };
 }
 export function detailPosition(anchor, size, viewport, placement = 'auto') {
-  const inset = Math.min(viewport.width, viewport.height) / 30;
-  const maxX = Math.max(8, viewport.width - size.width - 8), maxY = Math.max(8, viewport.height - size.height - 8);
-  const center = { x: Math.max(8, (viewport.width - size.width) / 2), y: Math.max(8, (viewport.height - size.height) / 2) };
-  if (placement === 'center') return center;
-  if (['top-left', 'top-right', 'bottom-left', 'bottom-right'].includes(placement)) {
-    return { x: placement.endsWith('right') ? Math.max(8, maxX - inset + 8) : Math.min(maxX, Math.max(8, inset)), y: placement.startsWith('bottom') ? Math.max(8, maxY - inset + 8) : Math.min(maxY, Math.max(8, inset)) };
-  }
-  return placePopup(anchor, size, viewport, placement);
+  const { x, y } = placePopup(anchor, size, viewport, placement);
+  return { x, y };
 }
 export function detailLayout(ctx, scene, width, height) {
   const unit = Math.min(width, height) / 720, content = detailContent(scene), padding = 18 * unit;
-  const cardWidth = Math.min(480 * unit, width - 48 * unit);
+  const cardWidth = Math.min((({ compact: 340, wide: 640 })[content.size] ?? 480) * unit, width - 48 * unit);
   let size = 17 * unit, title, body, cardHeight;
   do {
     title = formattedLines(ctx, content.title, content.titleMarks, cardWidth - padding * 2, size * 1.2, true);
@@ -110,6 +104,7 @@ export function paintScreenshot(ctx, scene, camera, image, view, opacity) {
   }
   // Flatten the image and its letterboxing before blending, including transparent PNGs.
   surface.fillStyle = '#e8efeb'; surface.fillRect(view.x, view.y, view.width, view.height);
+  surface.imageSmoothingQuality = 'high';
   surface.drawImage(image, camera.x, camera.y, scene.asset.width * camera.scale, scene.asset.height * camera.scale);
   if (surface !== ctx) ctx.drawImage(surface.canvas, 0, 0);
   ctx.restore();
@@ -154,8 +149,23 @@ export function paintCursor(ctx, state, unit, settings) {
       ctx.save(); ctx.globalAlpha = 1 - state.clickProgress; ctx.strokeStyle = '#00816c'; ctx.lineWidth = 2 * unit; ctx.beginPath(); ctx.arc(p.x, p.y, (6 + state.clickProgress * 22) * unit, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
     }
     ctx.save(); ctx.translate(p.x, p.y); ctx.scale(unit * .85, unit * .85); ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#24332f'; ctx.lineWidth = 1.5;
-    const arrow = new Path2D('M0 0L0 24L6 18L12 29L16 27L10 16L20 16Z'); ctx.fill(arrow); ctx.stroke(arrow); ctx.restore();
+    const shape = new Path2D();
+    switch (settings.cursorStyle) {
+      case 'dot': shape.arc(0, 0, 7, 0, Math.PI * 2); break;
+      case 'crosshair': shape.addPath(new Path2D('M-12 -2H-2V-12H2V-2H12V2H2V12H-2V2H-12Z')); break;
+      case 'hand': shape.addPath(new Path2D('M-2 15V2Q0 -3 3 1V12V8Q6 4 8 9Q11 6 13 11Q17 8 18 14V22Q17 30 10 31H6Q2 31 -1 26L-9 17Q-10 12 -6 13Z')); break;
+      default: shape.addPath(new Path2D('M0 0L0 24L6 18L12 29L16 27L10 16L20 16Z'));
+    }
+    ctx.fill(shape); ctx.stroke(shape); ctx.restore();
   }
+}
+// The CSS frame sets the aspect ratio. Match physical display pixels on larger or high-DPI screens.
+export function resizePreview(canvas, width, height) {
+  const displayWidth = Math.ceil(canvas.clientWidth * (window.devicePixelRatio || 1));
+  const nextWidth = Math.max(width, displayWidth), nextHeight = Math.round(nextWidth * height / width);
+  if (canvas.width === nextWidth && canvas.height === nextHeight) return false;
+  canvas.width = nextWidth; canvas.height = nextHeight;
+  return true;
 }
 export function drawAnimationFrame(canvas, compiled, timeMs, images, { interactive = false } = {}) {
   const ctx = canvas.getContext('2d'), { width, height } = canvas, settings = compiled.settings;

@@ -52,6 +52,40 @@ try {
     await page.close();
   }
 
+  // A long offline tour keeps branch navigation, title filtering and click-to-reveal steps.
+  {
+    const project = sampleProject(), original = project.steps[0];
+    project.steps = Array.from({ length: 12 }, (_, i) => ({
+      ...original, id: 'step-' + i, showDetailsAfterClick: i === 10,
+      popup: { ...original.popup, title: i === 10 ? 'Calendar <review>' : 'Dashboard ' + (i + 1) }
+    }));
+    project.entryStepId = project.steps[0].id;
+    project.steps[10].hotspot = { kind: 'finish' };
+    project.steps[10].next = { kind: 'step', stepId: 'step-2' };
+    const assets = new Map([['dashboard', 'data:image/png;base64,' + (await readFile('helloleads-demo/public/screens/dashboard.png')).toString('base64')]]);
+    const page = await browser.newPage({ viewport: { width: 390, height: 667 }, offline: true });
+    page.on('pageerror', e => failures.push(e.message));
+    await page.setContent(renderTourHtml(project, assets));
+    await page.locator('.active .browse').click();
+    const list = page.getByRole('dialog', { name: 'Tour steps' }), filter = list.getByRole('searchbox');
+    await expect(filter).toBeFocused();
+    await filter.fill('no such title');
+    await expect(list.getByText('No matching titles')).toBeVisible();
+    await filter.fill('CALENDAR');
+    await list.getByRole('button', { name: /Calendar <review>/ }).click();
+    await expect(page.locator('.active')).toHaveAttribute('id', 'step-10');
+    await expect(page.locator('.active .popup')).toBeHidden();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('.active .popup')).toBeVisible();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('.active')).toHaveAttribute('id', 'step-2');
+    await page.locator('.active .back').click();
+    await expect(page.locator('.active')).toHaveAttribute('id', 'step-10');
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.locator('.active')).toHaveAttribute('id', 'step-0');
+    await page.close();
+  }
+
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
   const page = await context.newPage(); page.on('pageerror', e => failures.push(e.message));
   await page.goto(new URL('admin.html', base).href);

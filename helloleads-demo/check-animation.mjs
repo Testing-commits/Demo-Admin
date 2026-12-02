@@ -17,6 +17,7 @@ try {
   await page.getByRole('tab', { name: 'Tour editor', exact: true }).focus(); await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('tab', { name: 'Animation', exact: true })).toBeFocused();
   await page.getByRole('button', { name: 'Create from steps', exact: true }).click();
+  await page.getByLabel('Animation resolution', { exact: true }).selectOption('720');
   await expect(page.locator('.scene-select')).toHaveCount(6);
   await expect(page.getByRole('img', { name: 'Animation preview', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Export video', exact: true })).toBeEnabled({ timeout: 30000 });
@@ -124,6 +125,13 @@ try {
   const visitor = await offline.newPage(), network = []; visitor.on('pageerror', e => errors.push(e.message)); visitor.on('request', r => { if (/^https?:/.test(r.url())) network.push(r.url()); });
   await visitor.goto(pathToFileURL(htmlPath).href);
   await expect(visitor.getByRole('button', { name: 'Play', exact: true })).toBeEnabled();
+  await visitor.getByRole('button', { name: 'Play', exact: true }).click();
+  await visitor.getByRole('button', { name: 'Scenes', exact: true }).click();
+  const chapters = visitor.getByRole('dialog', { name: 'Animation scenes' });
+  await expect(chapters.locator('[aria-current=step]')).toContainText('See where your leads stand');
+  await chapters.getByRole('button', { name: /Organize leads into lists/ }).click();
+  await expect(visitor.locator('#seek')).toHaveValue('1600');
+  await expect(visitor.getByRole('button', { name: 'Play', exact: true })).toBeFocused();
   await visitor.getByRole('slider', { name: 'Animation time' }).fill('4100');
   await expect(visitor.getByRole('status')).toContainText('2 of 2');
   await visitor.getByRole('button', { name: 'Restart', exact: true }).click();

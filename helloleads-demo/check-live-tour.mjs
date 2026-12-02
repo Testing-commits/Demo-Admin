@@ -65,6 +65,12 @@ try {
   await expect(note.getByText(text, { exact: true })).toBeVisible();
   await expect(note).toHaveAttribute('data-anchored', 'above');
   await aligned(box);
+  await page.evaluate(() => { document.body.style.minHeight = '300vh'; window.scrollTo(0, innerHeight * 2); });
+  await expect(button('Show control')).toBeVisible();
+  await button('Show control').click();
+  await expect(heading).toBeVisible(); await expect(box).toBeInViewport();
+  await expect(box).not.toBeChecked();
+  await page.evaluate(() => { document.body.style.minHeight = ''; });
   await box.check();
   await expect(box).toBeChecked();
   // Move the active label without a DOM mutation during the animation.

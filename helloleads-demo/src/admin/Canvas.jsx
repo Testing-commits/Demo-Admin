@@ -96,7 +96,7 @@ export default function Canvas({ step, asset, url, mode, snap = true, existingTa
   if (!asset) return <div className="canvas-empty"><h2>Add a screenshot</h2><p>Upload a PNG, JPEG or WebP, or choose one from the screenshot library.</p></div>;
   const style = step.popup.style;
   return <div className="canvas-frame" ref={frame}>
-    <div className={`image-workarea tool-${mode}`} ref={image} role="application" aria-label="Screenshot canvas. Arrow keys move the target; Shift moves ten pixels." tabIndex={0} style={{ width: `min(100%, ${asset.width}px, ${imageWidth === null ? `${55 * asset.width / asset.height}vh` : `${imageWidth}px`})`, aspectRatio: `${asset.width} / ${asset.height}` }}
+    <div className={`image-workarea tool-${mode}`} ref={image} role="application" aria-label="Screenshot canvas. Arrow keys move the target; Shift moves ten pixels." tabIndex={0} style={{ width: `min(100%, ${imageWidth === null ? `${55 * asset.width / asset.height}vh` : `${imageWidth}px`})`, aspectRatio: `${asset.width} / ${asset.height}` }}
       onPointerDown={start} onPointerMove={move} onPointerUp={finish} onPointerCancel={e => finish(e, true)} onLostPointerCapture={() => { drag.current = null; setDraft(null); }} onKeyDown={keyboard}>
       <img src={url} alt={asset.alt} draggable={false} width={asset.width} height={asset.height}/>
       {target && <div className={`canvas-target ${target.kind}`} data-snapped={snapSource || undefined} style={{ left: `${target.x * 100}%`, top: `${target.y * 100}%`, width: target.kind === 'rect' ? `${target.w * 100}%` : 24, height: target.kind === 'rect' ? `${target.h * 100}%` : 24, borderColor: style.highlight, '--highlight': style.highlight }}>
@@ -104,7 +104,7 @@ export default function Canvas({ step, asset, url, mode, snap = true, existingTa
         {target.kind === 'rect' && ['nw', 'ne', 'sw', 'se'].map(handle => <span key={handle} className={`handle ${handle}`} data-handle={handle} />)}
       </div>}
     </div>
-    <aside ref={popup} className={`canvas-popup ${step.popup.kind}`} data-side={position.side} aria-label="Pop-up appearance preview" style={{ left: position.x, top: position.y, background: style.background, color: style.foreground, borderColor: style.border, borderRadius: style.radiusPx, '--arrow-x': `${position.arrowX}px`, '--arrow-y': `${position.arrowY}px`, '--popup-bg': style.background, '--popup-border': style.border }}>
+    <aside ref={popup} className={`canvas-popup ${step.popup.kind}`} data-side={position.side} aria-label="Pop-up appearance preview" style={{ width: ({ compact: 220, wide: 400 })[step.popup.size], left: position.x, top: position.y, background: style.background, color: style.foreground, borderColor: style.border, borderRadius: style.radiusPx, '--arrow-x': `${position.arrowX}px`, '--arrow-y': `${position.arrowY}px`, '--popup-bg': style.background, '--popup-border': style.border }}>
       <strong><FormattedText text={step.popup.title || 'Your pop-up title'} marks={step.popup.titleMarks}/></strong><p><FormattedText text={step.popup.body || 'Write an instruction in the Content panel.'} marks={step.popup.bodyMarks}/></p><div><span>Preview</span><span>Back</span><b>Next</b></div>
     </aside>
     {(snapSource || snapUnavailable) && <p className="snap-feedback" role="status">{snapSource ? `Snapped to ${snapSource}` : 'Image-edge snapping unavailable; draw manually or match an existing highlight.'}</p>}

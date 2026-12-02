@@ -15,6 +15,7 @@ try {
   await page.getByRole('button', { name: 'Edit sample tour', exact: true }).click();
   await page.getByRole('tab', { name: 'Animation', exact: true }).click();
   await page.getByRole('button', { name: 'Create from steps', exact: true }).click();
+  await page.getByLabel('Animation resolution', { exact: true }).selectOption('720');
   for (let count = 6; count > 2; count--) { await page.locator('.scene-select').last().click(); await page.getByRole('button', { name: 'Remove scene', exact: true }).click(); }
   for (let i = 0; i < 2; i++) {
     await page.locator('.scene-select').nth(i).click();

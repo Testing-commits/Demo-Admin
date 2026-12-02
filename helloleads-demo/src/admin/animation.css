@@ -8,3 +8,44 @@
 .scene-select>span:last-child,.scene-actions button,.animation-export button{font-size:13px}
 @media(max-width:1100px){.animation-layout{grid-template-columns:190px minmax(0,1fr)}.animation-settings{display:none}.animation-panel-tabs{display:flex;justify-content:center;gap:6px;margin-bottom:10px;flex:none}.animation-panel-tabs button[aria-pressed=true]{background:#e3eae5}.animation-pane-settings .animation-settings{display:block;grid-column:2;grid-row:1}.animation-pane-settings .animation-player{display:none}.animation-scenes{padding:12px}.animation-stage{height:36vh;min-height:240px}.playback-controls>span{font-size:11px}.animation-heading{padding-left:12px;padding-right:12px}}
 @media(max-width:640px){.workspace-tabs{padding:0 16px 8px;gap:20px;min-height:44px}.workspace-tabs button{min-height:36px}.animation-heading{padding:4px 8px 12px}.animation-heading h2{font-size:18px}.animation-heading>button{font-size:12px;min-height:36px}.animation-layout{display:block;overflow:hidden}.animation-scenes,.animation-player,.animation-settings{height:100%;display:none;padding:12px}.animation-pane-scenes .animation-scenes{display:block}.animation-pane-player .animation-player{display:flex}.animation-pane-settings .animation-settings{display:block}.animation-panel-tabs button{flex:1;min-height:36px}.animation-stage{height:34vh;min-height:200px}.playback-controls{gap:6px}.playback-controls>span{width:100%;margin:0}.animation-export>div:first-of-type{align-items:stretch}.animation-export label{width:84px}.animation-export button{font-size:12px;min-height:44px}.animation-timeline button{min-width:90px}.animation-start{padding:28px 16px}.animation-start h2{font-size:21px}.animation-start>button{margin-bottom:10px}.scene-select>span:last-child{font-size:14px}.scene-actions button{font-size:13px}}
+
+.animation-settings>.animation-export{padding:0 0 12px;margin:0 0 12px;border:0;border-bottom:1px solid var(--border)}
+.animation-settings>.animation-export h3{margin-bottom:6px}
+.compact-downloads{display:none}
+@media(max-width:1100px){.compact-downloads{display:inline-flex}}
+.full-preview .compact-downloads{display:none}
+.animation-heading{gap:8px;padding:4px 8px 8px}
+.animation-heading>div{margin-right:auto}
+.animation-player{gap:8px;padding:10px}
+.animation-stage{height:auto;flex:1 1 0;min-height:160px;container-type:size}
+.animation-stage canvas{aspect-ratio:var(--aspect);width:min(100cqw,calc(100cqh * var(--aspect)));height:auto;max-height:none}
+.animation-player.video-only>.playback-controls,.animation-player.video-only>.timeline-label,.animation-player.video-only>.animation-timeline{display:none}
+.animation-player.full-preview{position:fixed;inset:0;z-index:40;display:flex;width:100%;height:100dvh;margin:0;border:0;border-radius:0;background:var(--well)}
+.full-preview>.animation-export,.full-preview>.animation-timeline{display:none}
+.full-preview.video-only{padding:0}
+.exit-preview,.frame-resume{position:absolute;right:8px;top:8px;z-index:5}
+.frame-resume{top:auto;bottom:8px}
+.full-preview:fullscreen.video-only .exit-preview:not(:focus-visible):not(:hover){opacity:0}
+.animation-details{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.animation-detail-heading h3{max-height:min(96px,24cqh)}
+@media(max-width:640px){
+  .animation-heading{flex-wrap:wrap}.animation-heading h2{font-size:16px}
+  .animation-heading button{padding:4px 6px}
+  .animation-player{gap:6px}.animation-player .animation-timeline{display:none}
+  .animation-export h3{margin-bottom:5px}
+  .animation-export label{width:72px}
+  .animation-export>div:first-of-type{align-items:flex-end;gap:4px}
+  .animation-export button{padding:4px 6px}
+  .animation-detail-actions button{min-height:36px}
+}
+
+@media(max-height:500px) and (min-width:641px){
+  .studio-header{min-height:36px;padding-block:2px}
+  .workspace-tabs,.mobile-tabs,.animation-panel-tabs{min-height:28px;padding-bottom:0;margin-bottom:0}
+  .animation-heading{padding-block:2px}
+  .animation-heading>div{display:flex;align-items:center;gap:8px}
+  .animation-heading h2,.animation-heading p{margin:0}
+  .animation-timeline{display:none}
+  .animation-stage{min-height:100px}
+  .animation-player{padding:5px;gap:4px}
+}

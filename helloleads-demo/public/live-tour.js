@@ -107,11 +107,12 @@
       <div class="spot" hidden aria-hidden="true"></div>
       <aside aria-label="Tour Studio guided tour">
         <button class="close" type="button" aria-label="Close tour">×</button>
-        <h2></h2><p></p>
+        <h2></h2><p></p><button type="button" class="locate" hidden>Show control</button>
         <footer><span aria-live="polite"></span><button type="button" class="back">Back</button><button type="button" class="next">Next</button></footer>
       </aside>`;
     const note = shadow.querySelector('aside');
     const spot = shadow.querySelector('.spot');
+    const locate = shadow.querySelector('.locate');
     const close = shadow.querySelector('.close');
     const back = shadow.querySelector('.back');
     const next = shadow.querySelector('.next');
@@ -153,8 +154,9 @@
       const status = visible ? 'shown' : bounds ? 'offscreen' : 'missing';
       if (status !== previousStatus) {
         previousStatus = status;
+        locate.hidden = status !== 'offscreen';
         note.querySelector('h2').textContent = visible ? step.title : bounds ? 'Control is outside the view' : 'Waiting for this control';
-        note.querySelector('p').textContent = visible ? step.text : bounds ? 'Scroll back to the control to see this tip.' : 'Open the section that contains this control, or continue the tour.';
+        note.querySelector('p').textContent = visible ? step.text : bounds ? 'Bring the highlighted control back into view to continue here.' : 'Open the section that contains this control, or continue the tour.';
       }
       const height = note.offsetHeight;
       const width = note.offsetWidth;
@@ -186,7 +188,7 @@
       note.querySelector('footer span').textContent = `Step ${index + 1} of ${steps.length}`;
       back.disabled = index === 0;
       next.textContent = index === steps.length - 1 ? 'Finish' : 'Next';
-      scrollToTarget = true;
+      scrollToTarget = true; locate.hidden = true;
       candidates = previousLayout = previousStatus = undefined;
       cancelAnimationFrame(pending);
       const destination = step.route ? routeURL(step.route) : new URL(location.href);
@@ -218,6 +220,10 @@
 
     const observer = new MutationObserver(() => { candidates = undefined; });
     observer.observe(document.body, { childList: true, attributes: true, subtree: true });
+    locate.addEventListener('click', () => {
+      scrollToTarget = true;
+      next.focus({ preventScroll: true });
+    });
     close.addEventListener('click', () => stop());
     back.addEventListener('click', () => { index -= 1; show(true); });
     next.addEventListener('click', () => {

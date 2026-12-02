@@ -4,5 +4,5 @@ services:
       context: .
     image: tour-studio:local
     ports:
-      - "127.0.0.1:${APP_PORT:-8080}:8080"
+      - "${APP_HOST:-127.0.0.1}:${APP_PORT:-8080}:8080"
     restart: unless-stopped

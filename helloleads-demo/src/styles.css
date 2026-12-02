@@ -12,9 +12,9 @@ button { font: inherit; cursor: pointer; }
 button:disabled { cursor: default; opacity: .42; }
 :focus-visible { outline: 3px solid #067763; outline-offset: 2px; }
 
-.viewer { position: fixed; inset: 0; overflow: auto; padding-top: var(--tip-room, 0px); }
+.viewer { position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden; }
 .viewer:focus-visible { outline-offset: -3px; }
-.capture { position: relative; min-width: max(1000px, 160dvh); }
+.capture { position: relative; width: min(100%, 160dvh); }
 .capture > img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; user-select: none; }
 .capture-brand { position: absolute; inset: 0 auto auto 0; width: 4.862%; height: 7.556%; display: grid; place-items: center; background: #2a3b4f; }
 .capture-brand img { display: block; width: 60%; height: 60%; object-fit: contain; filter: brightness(0) invert(1); }
@@ -28,6 +28,7 @@ button:disabled { cursor: default; opacity: .42; }
 .close { position: absolute; inset: 5px 5px auto auto; width: 30px; height: 30px; border: 0; border-radius: 4px; background: white; color: #465362; font-size: 22px; line-height: 1; }
 .close:hover, .controls button:hover:not(:disabled) { background: #edf4f3; }
 .controls { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; }
+.controls .steps-menu { margin-right:auto; border:0; color:#285b4c; padding-inline:4px; }
 .controls span { margin-right: auto; color: #475965; font-variant-numeric: tabular-nums; }
 .controls button, .controls a, .reveal { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 4px 10px; border: 1px solid #bfcfca; border-radius: 5px; background: #fff; color: #263548; text-decoration: none; }
 .controls .next { background: #096453; color: white; border-color: #096453; }
@@ -38,6 +39,7 @@ button:disabled { cursor: default; opacity: .42; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 
 @media (pointer: coarse) {
+  .highlight::before { content:""; position:absolute; left:50%; top:50%; width:max(100%,44px); height:max(100%,44px); transform:translate(-50%,-50%); }
   .controls button, .controls a, .reveal { min-height: 44px; }
   .close { inset: 0 0 auto auto; width: 44px; height: 44px; }
   .tip h2 { margin-right: 36px; }

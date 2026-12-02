@@ -1,6 +1,6 @@
 import React from 'react';
 import { palette } from '../tour/model.js';
-import { boundTarget } from '../tour/geometry.js';
+import { boundTarget, popupPositions } from '../tour/geometry.js';
 import TextField from './TextField.jsx';
 
 function Destination({ label, value, steps, urls, onChange, hotspot, disabled }) {
@@ -24,6 +24,7 @@ export default function StepInspector({ project, step, asset, urls, onChange, on
     </section>
     <section><h3>Screenshot</h3>
       <label>Image for this step<select aria-label="Image for this step" value={step.assetId || ''} onChange={e => onAssetChange(e.target.value || null)}><option value="">Choose an image</option>{project.assets.map(a => <option value={a.id} key={a.id}>{a.filename} · {a.width} × {a.height}</option>)}</select></label>
+      <label>Step playback zoom ({(step.zoom ?? 1).toFixed(1)}×)<input aria-label="Step playback zoom" type="range" min="1" max="3" step="0.1" value={step.zoom ?? 1} onChange={e => onChange({ zoom: Number(e.target.value) })}/></label>
       {asset && <><label>Image description<textarea aria-label="Image description" rows={2} value={asset.alt} onChange={e => onAssetAlt(e.target.value)}/></label><button className="text-button danger" onClick={() => onRemoveAsset(asset.id)}>Remove image from library</button></>}
       {step.reviewTarget && <div className="notice">Review target on replacement image.<button className="text-button" onClick={() => onChange({ reviewTarget: false })}>Mark reviewed</button></div>}
     </section>
@@ -33,8 +34,10 @@ export default function StepInspector({ project, step, asset, urls, onChange, on
       <p className="hint">Focus the canvas to nudge by one image pixel. Hold Shift for ten.</p>
     </section>
     <section><h3>Pop-up appearance</h3>
+      <label className="animation-check"><input type="checkbox" disabled={!step.target} checked={!!step.target && !!step.showDetailsAfterClick} onChange={e => onChange({ showDetailsAfterClick: e.target.checked })}/>Show details after click</label>
       <div className="two-fields"><label>Type<select aria-label="Type" value={step.popup.kind} onChange={e => popup({ kind: e.target.value })}><option value="tooltip">Tooltip</option><option value="card">Card</option><option value="dialog">Dialog</option></select></label>
-      <label>Placement<select aria-label="Placement" value={step.popup.placement} disabled={step.popup.kind === 'dialog'} onChange={e => popup({ placement: e.target.value })}>{['auto', 'above', 'below', 'left', 'right'].map(v => <option key={v} value={v}>{v[0].toUpperCase() + v.slice(1)}</option>)}</select></label></div>
+      <label>Placement<select aria-label="Placement" value={step.popup.placement} disabled={step.popup.kind === 'dialog'} onChange={e => popup({ placement: e.target.value })}>{Object.entries(popupPositions).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label></div>
+      <label>Pop-up width<select value={step.popup.size ?? 'standard'} onChange={e => popup({ size: e.target.value })}><option value="compact">Compact</option><option value="standard">Standard</option><option value="wide">Wide</option></select></label>
       {step.popup.kind === 'dialog' && <p className="hint">Dialogs are centered. Your target is kept for switching back.</p>}
       {step.popup.kind !== 'dialog' && !step.target && <p className="notice">Draw a rectangle or place a point to anchor this pop-up.</p>}
       <div className="color-fields">{[['background', 'Background'], ['foreground', 'Text'], ['border', 'Border'], ['highlight', 'Highlight']].map(([key, label]) => <label key={key}>{label}<div><input type="color" aria-label={`${label} color`} value={step.popup.style[key]} onChange={e => style({ [key]: e.target.value.toUpperCase() })}/><span>{step.popup.style[key]}</span></div></label>)}</div>
